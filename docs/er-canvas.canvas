@@ -1,58 +1,474 @@
 {
-	"nodes":[
-		{"id":"legend","type":"text","text":"### 图例\n- 彩色矩形 = 实体\n- 菱形 = M:N 联系（转换后成为独立表）\n- 无框文本 = 属性（外键由连线表达）\n- 账单与预约 1 : 1，一次预约一张账单，结清即完成\n- 「快照」= 结算时冻结、不随规则变动的值\n- 会员的消费与订单计数 = 触发器维护的物化统计","x":-1430,"y":900,"width":340,"height":285},
-		{"id":"level_note","type":"text","text":"**等级判定口径**\n留存率 = (结清单数 − 退订单数) ÷ 结清单数\n退订 = 退款金额 > 0 的订单\n取满足「消费 ≥ 最低消费 且 留存率 ≥ 最低留存率」的最高级","x":-1020,"y":1015,"width":340,"height":170},
-		{"id":"note","type":"text","text":"**计价与退费口径**\n应付 = 原价 × 计费倍率 × (1 − 折扣率)\n退款 = 实付 × 退费规则比例\n金额类快照与舍入由程序统一处理","x":-564,"y":980,"width":460,"height":120},
-		{"id":"member","type":"text","text":"# 会员","x":-960,"y":0,"width":116,"height":60,"color":"1"},
-		{"id":"member_attr","type":"text","text":"- 会员编号（主码）\n- 会员姓名\n- 密码哈希\n- 电话\n- 余额\n- 注册时间\n- 会员状态（正常/冻结）\n- 累计消费金额\n- 结清订单数\n- 退订订单数\n- 登录令牌\n- 短信登录临时密钥\n- 短信登录请求时间","x":-1042,"y":-385,"width":305,"height":365},
-		{"id":"resv","type":"text","text":"# 预约","x":-698,"y":30,"width":116,"height":60,"color":"1"},
-		{"id":"bill","type":"text","text":"# 账单","x":-698,"y":159,"width":116,"height":60,"color":"1"},
-		{"id":"refund_rule","type":"text","text":"# 退费规则\n（政策表）","x":-1060,"y":189,"width":200,"height":92,"color":"1"},
-		{"id":"resv_attr","type":"text","text":"- 预约流水号（主码）\n- 预约日期\n- 开始时间\n- 时长\n- 预约状态（待支付/已预约/已完成/已取消）\n- 预定人数\n- 备注","x":-712,"y":-275,"width":260,"height":270},
-		{"id":"court","type":"text","text":"# 场地","x":-360,"y":60,"width":116,"height":60,"color":"1"},
-		{"id":"court_attr","type":"text","text":"- 场地编号（主码）\n- 场地名称\n- 场地地址\n- 基础价格\n- 可提前预约天数\n- 场地负责人","x":-432,"y":-170,"width":260,"height":195},
-		{"id":"apply_stop","type":"text","text":"### *应用停用*","x":-334,"y":211,"width":152,"height":59,"color":"4"},
-		{"id":"apply_price","type":"text","text":"### *应用计费*","x":-172,"y":69,"width":152,"height":60,"color":"4"},
-		{"id":"stop_rule","type":"text","text":"# 停用规则","x":-302,"y":329,"width":160,"height":60,"color":"1"},
-		{"id":"stop_rule_attr","type":"text","text":"- 规则编号（主码）\n- 循环类型（单次/日/周/月/年）\n- 星期掩码\n- 生效开始日期\n- 生效结束日期\n- 时段开始时间\n- 时段结束时间\n- 停用原因","x":-332,"y":429,"width":300,"height":240},
-		{"id":"court_stop","type":"text","text":"- 场地编号（联合主码）\n- 规则编号（联合主码）","x":-123,"y":262,"width":246,"height":97},
-		{"id":"price_rule","type":"text","text":"# 计费规则","x":43,"y":39,"width":160,"height":60,"color":"1"},
-		{"id":"price_rule_attr","type":"text","text":"- 规则编号（主码）\n- 循环类型（单次/日/周/月/年）\n- 星期掩码\n- 生效开始日期\n- 生效结束日期\n- 时段开始时间\n- 时段结束时间\n- 计费倍率\n- 备注","x":-97,"y":-265,"width":300,"height":265},
-		{"id":"court_price","type":"text","text":"- 场地编号（联合主码）\n- 规则编号（联合主码）","x":-113,"y":171,"width":236,"height":81},
-		{"id":"title","type":"text","text":"# 羽毛球场地预约管理系统\n### 系统 E-R 图","x":-732,"y":-450,"width":560,"height":130},
-		{"id":"d925f25b187a272d","type":"text","text":"# 系统配置","x":-1300,"y":163,"width":160,"height":78,"color":"1"},
-		{"id":"1c446707c5a3a78c","type":"text","text":"- 配置键\n- 配置值","x":-1265,"y":311,"width":165,"height":78},
-		{"id":"refund_rule_attr","type":"text","text":"- 规则编号（主码）\n- 阈值小时（唯一）\n- 退费比例\n- 备注","x":-1047,"y":359,"width":290,"height":140},
-		{"id":"bill_attr","type":"text","text":"- 账单编号（主码）\n- 原价（本次预约基础价）\n- 计费倍率快照\n- 折扣率快照\n- 应付金额（结算列）\n- 实付金额\n- 账单状态（待支付/已支付/已退款/待退款）\n- 管理员取消标记\n- 退款金额\n- 退款时间\n- 支付方式\n- 支付时间\n- 备注","x":-737,"y":281,"width":310,"height":395},
-		{"id":"level","type":"text","text":"# 等级策略","x":-1180,"y":99,"width":160,"height":60,"color":"1"},
-		{"id":"level_attr","type":"text","text":"- 等级编号（主码）\n- 等级名称\n- 等级序号\n- 折扣率\n- 最低消费金额\n- 最低留存率","x":-1460,"y":-100,"width":240,"height":200},
-		{"id":"dddd32ef768dd707","type":"text","text":"# 储值订单","x":-1325,"y":-170,"width":143,"height":60,"color":"1"},
-		{"id":"9ec2afba542d4946","type":"text","text":"- 储值订单编号\n- 充值金额\n- 充值赠送额度\n- 充值到账额度\n- 储值订单状态\n- 储值订单支付方式\n- 储值订单创建时间\n- 储值订单到账时间\n- 储值订单退款时间\n- 备注","x":-1380,"y":-500,"width":289,"height":310},
-		{"id":"e1a20c53c6c4fecb","type":"text","text":"# 其他功能点规划\n\n- [ ] 默认会员等级数据丢失保护功能","x":-2765,"y":124,"width":525,"height":416},
-		{"id":"faa1d7c9edfaa1ee","type":"text","text":"# 系统函数与触发器功能规划\n\n- [x] 1.会员注册\n- [x] 2.会员登录，保持登录态\n- [ ] 3.储蓄充值\n- [ ] 4.查看场地预约情况\n- [ ] 5.获取预约预估价格\n- [ ] 6.创建预约订单，锁定预约，模拟支付过程\n- [ ] 7.未支付取消订单自动置空\n- [ ] 8.退款时自动应用退款政策，模拟支付与自动置空\n- [ ] 9.会员累计数据在订单完成时更新\n- [ ] 10.会员等级自动结算（按照会员成长路径的顺序）\n- [x] 11.会员个人信息修改（修改密码/姓名）11.2.修改电话\n- [ ] 12.场馆开放信息与费率查询\n- [ ] 13.管理员：临时取消保留留存率\n- [ ] 14.管理员：停用注册/预约/会员折扣/场地倍率功能\n- [ ] 15.管理员：查看用户统计数据\n- [ ] 16.管理员：查看特定日期期间统计数据\n- [ ] 17.18.19.管理员：查看时间/周次/月份统计数据\n- [x] 20.管理员：冻结/解封账户\n- [ ] 21.管理员：财务统计一览\n- [ ] 22.管理员：支付方式渠道统计数据\n- [ ] 23.管理员：退款订单统计\n- [ ] 24.管理员：当前占用/未占用场地查询\n- [ ] 25.触发：设置停用规则导致取消，自动无信用记录退款\n- [x] 26.自行重置密码\n- [x] 27.短信登录有效期可配置\n- [x] 28.短信登录\n- [ ] 29.管理员：支持配置是否允许会员等级降级\n- [ ] 30.会员等级自动降级\n- [ ] 31.等级买断（1000级）等自动运算\n- [ ] 32.管理员：间隔轮询警告已超时订单。\n- [x] 33.后端预留：查询用户登录态是否合法\n- [x] 34.管理员：支持配置是否允许换绑手机号\n- [x] 35.短信验证码存储\n- [x] 36.短信验证码验证","x":-2220,"y":0,"width":600,"height":1020}
+	"nodes": [
+		{
+			"id": "legend",
+			"type": "text",
+			"text": "### 图例\n- 彩色矩形 = 实体\n- 菱形 = M:N 联系（转换后成为独立表）\n- 无框文本 = 属性（外键由连线表达）\n- 账单与预约 1 : 1，一次预约一张账单，结清即完成\n- 「快照」= 结算时冻结、不随规则变动的值\n- 会员的消费与订单计数 = 触发器维护的物化统计",
+			"x": -1430,
+			"y": 900,
+			"width": 340,
+			"height": 285
+		},
+		{
+			"id": "level_note",
+			"type": "text",
+			"text": "**等级判定口径**\n留存率 = (结清单数 − 退订单数) ÷ 结清单数\n退订 = 退款金额 > 0 的订单\n取满足「消费 ≥ 最低消费 且 留存率 ≥ 最低留存率」的最高级",
+			"x": -1020,
+			"y": 1015,
+			"width": 340,
+			"height": 170
+		},
+		{
+			"id": "note",
+			"type": "text",
+			"text": "**计价与退费口径**\n应付 = 原价 × 计费倍率 × (1 − 折扣率)\n退款 = 实付 × 退费规则比例\n金额类快照与舍入由程序统一处理",
+			"x": -564,
+			"y": 980,
+			"width": 460,
+			"height": 120
+		},
+		{
+			"id": "member",
+			"type": "text",
+			"text": "# 会员",
+			"x": -960,
+			"y": 0,
+			"width": 116,
+			"height": 60,
+			"color": "1"
+		},
+		{
+			"id": "member_attr",
+			"type": "text",
+			"text": "- 会员编号（主码）\n- 会员姓名\n- 密码哈希\n- 电话\n- 余额\n- 注册时间\n- 会员状态（正常/冻结）\n- 累计消费金额\n- 结清订单数\n- 退订订单数\n- 登录令牌\n- 短信登录临时密钥\n- 短信登录请求时间",
+			"x": -1042,
+			"y": -385,
+			"width": 305,
+			"height": 365
+		},
+		{
+			"id": "resv",
+			"type": "text",
+			"text": "# 预约",
+			"x": -698,
+			"y": 30,
+			"width": 116,
+			"height": 60,
+			"color": "1"
+		},
+		{
+			"id": "bill",
+			"type": "text",
+			"text": "# 账单",
+			"x": -698,
+			"y": 159,
+			"width": 116,
+			"height": 60,
+			"color": "1"
+		},
+		{
+			"id": "refund_rule",
+			"type": "text",
+			"text": "# 退费规则\n（政策表）",
+			"x": -1060,
+			"y": 189,
+			"width": 200,
+			"height": 92,
+			"color": "1"
+		},
+		{
+			"id": "resv_attr",
+			"type": "text",
+			"text": "- 预约流水号（主码）\n- 预约日期\n- 开始时间\n- 时长\n- 预约状态（待支付/已预约/已完成/已取消）\n- 预定人数\n- 备注",
+			"x": -712,
+			"y": -275,
+			"width": 260,
+			"height": 270
+		},
+		{
+			"id": "court",
+			"type": "text",
+			"text": "# 场地",
+			"x": -360,
+			"y": 60,
+			"width": 116,
+			"height": 60,
+			"color": "1"
+		},
+		{
+			"id": "court_attr",
+			"type": "text",
+			"text": "- 场地编号（主码）\n- 场地名称\n- 场地地址\n- 基础价格\n- 可提前预约天数\n- 场地负责人",
+			"x": -432,
+			"y": -170,
+			"width": 260,
+			"height": 195
+		},
+		{
+			"id": "apply_stop",
+			"type": "text",
+			"text": "### *应用停用*",
+			"x": -334,
+			"y": 211,
+			"width": 152,
+			"height": 59,
+			"color": "4"
+		},
+		{
+			"id": "apply_price",
+			"type": "text",
+			"text": "### *应用计费*",
+			"x": -172,
+			"y": 69,
+			"width": 152,
+			"height": 60,
+			"color": "4"
+		},
+		{
+			"id": "stop_rule",
+			"type": "text",
+			"text": "# 停用规则",
+			"x": -302,
+			"y": 329,
+			"width": 160,
+			"height": 60,
+			"color": "1"
+		},
+		{
+			"id": "stop_rule_attr",
+			"type": "text",
+			"text": "- 规则编号（主码）\n- 循环类型（单次/日/周/月/年）\n- 星期掩码\n- 生效开始日期\n- 生效结束日期\n- 时段开始时间\n- 时段结束时间\n- 停用原因",
+			"x": -332,
+			"y": 429,
+			"width": 300,
+			"height": 240
+		},
+		{
+			"id": "court_stop",
+			"type": "text",
+			"text": "- 场地编号（联合主码）\n- 规则编号（联合主码）",
+			"x": -123,
+			"y": 262,
+			"width": 246,
+			"height": 97
+		},
+		{
+			"id": "price_rule",
+			"type": "text",
+			"text": "# 计费规则",
+			"x": 43,
+			"y": 39,
+			"width": 160,
+			"height": 60,
+			"color": "1"
+		},
+		{
+			"id": "price_rule_attr",
+			"type": "text",
+			"text": "- 规则编号（主码）\n- 循环类型（单次/日/周/月/年）\n- 星期掩码\n- 生效开始日期\n- 生效结束日期\n- 时段开始时间\n- 时段结束时间\n- 计费倍率\n- 备注",
+			"x": -97,
+			"y": -265,
+			"width": 300,
+			"height": 265
+		},
+		{
+			"id": "court_price",
+			"type": "text",
+			"text": "- 场地编号（联合主码）\n- 规则编号（联合主码）",
+			"x": -113,
+			"y": 171,
+			"width": 236,
+			"height": 81
+		},
+		{
+			"id": "title",
+			"type": "text",
+			"text": "# 羽毛球场地预约管理系统\n### 系统 E-R 图",
+			"x": -732,
+			"y": -450,
+			"width": 560,
+			"height": 130
+		},
+		{
+			"id": "d925f25b187a272d",
+			"type": "text",
+			"text": "# 系统配置",
+			"x": -1300,
+			"y": 163,
+			"width": 160,
+			"height": 78,
+			"color": "1"
+		},
+		{
+			"id": "1c446707c5a3a78c",
+			"type": "text",
+			"text": "- 配置键\n- 配置值",
+			"x": -1265,
+			"y": 311,
+			"width": 165,
+			"height": 78
+		},
+		{
+			"id": "refund_rule_attr",
+			"type": "text",
+			"text": "- 规则编号（主码）\n- 阈值小时（唯一）\n- 退费比例\n- 备注",
+			"x": -1047,
+			"y": 359,
+			"width": 290,
+			"height": 140
+		},
+		{
+			"id": "bill_attr",
+			"type": "text",
+			"text": "- 账单编号（主码）\n- 原价（本次预约基础价）\n- 计费倍率快照\n- 折扣率快照\n- 应付金额（结算列）\n- 实付金额\n- 账单状态（待支付/已支付/已退款/待退款）\n- 管理员取消标记\n- 退款金额\n- 退款时间\n- 支付方式\n- 支付时间\n- 备注",
+			"x": -737,
+			"y": 281,
+			"width": 310,
+			"height": 395
+		},
+		{
+			"id": "level",
+			"type": "text",
+			"text": "# 等级策略",
+			"x": -1180,
+			"y": 99,
+			"width": 160,
+			"height": 60,
+			"color": "1"
+		},
+		{
+			"id": "level_attr",
+			"type": "text",
+			"text": "- 等级编号（主码）\n- 等级名称\n- 等级序号\n- 折扣率\n- 最低消费金额\n- 最低留存率",
+			"x": -1460,
+			"y": -100,
+			"width": 240,
+			"height": 200
+		},
+		{
+			"id": "dddd32ef768dd707",
+			"type": "text",
+			"text": "# 储值订单",
+			"x": -1325,
+			"y": -170,
+			"width": 143,
+			"height": 60,
+			"color": "1"
+		},
+		{
+			"id": "9ec2afba542d4946",
+			"type": "text",
+			"text": "- 储值订单编号\n- 充值金额\n- 充值赠送额度\n- 充值到账额度\n- 储值订单状态\n- 储值订单支付方式\n- 储值订单创建时间\n- 储值订单到账时间\n- 储值订单退款时间\n- 备注",
+			"x": -1380,
+			"y": -500,
+			"width": 289,
+			"height": 310
+		},
+		{
+			"id": "e1a20c53c6c4fecb",
+			"type": "text",
+			"text": "# 其他功能点规划\n\n## 财务完整性\n- [ ] 余额与流水对账：g_balance = Σ充值到账 − Σ(实付 − 退款)，不一致告警\n- [ ] 支付回调幂等：同一订单重复回调只入账一次（唯一键/状态机）\n- [ ] 账期定义：跨零点订单归哪一天，日结/月结的边界\n\n## 安全与合规\n- [ ] token 哈希存储（当前明文，生产应存 SHA2）\n- [ ] 手机号脱敏展示（138****0001）\n- [ ] 操作审计日志 admin_log（谁冻结/退款/改等级）\n- [ ] 错误码字典（各过程返回码统一，避免 400/403 混用）\n\n## 数据与运营\n- [ ] 数据保留策略（账单按财务凭证留存 N 年，日志归档）\n- [ ] 营业日历/节假日（别把日期写死在规则表里）\n- [ ] 演示重置脚本（一键 CALL + seed，答辩用）\n- [ ] 通知：预约成功 / 临近提醒 / 退款到账\n- [ ] 默认会员等级数据丢失保护功能",
+			"x": -2765,
+			"y": 124,
+			"width": 525,
+			"height": 640
+		},
+		{
+			"id": "faa1d7c9edfaa1ee",
+			"type": "text",
+			"text": "# 系统函数与触发器功能规划\n\n- [x] 1.会员注册\n- [x] 2.会员登录，保持登录态\n- [ ] 3.储蓄充值\n- [ ] 4.查看场地预约情况\n- [ ] 5.获取预约预估价格\n- [ ] 6.创建预约订单，锁定预约，模拟支付过程\n- [ ] 7.未支付取消订单自动置空（需 MySQL EVENT）\n- [ ] 8.退款时自动应用退款政策，模拟支付与自动置空\n- [ ] 9.会员累计数据在订单完成时更新\n- [ ] 10.会员等级自动结算（按会员成长路径顺序）\n- [x] 11.会员个人信息修改（修改密码/姓名）\n- [x] 11.2.修改电话\n- [ ] 12.场馆开放信息与费率查询\n- [ ] 13.管理员：临时取消保留留存率\n- [ ] 14.管理员：功能开关\n- [x] 14.1 停用注册（enable_reg，已接入 proc_register）\n- [ ] 14.2 停用预约（enable_reserve，配置已建、过程未读取）\n- [ ] 14.3 停用会员折扣（enable_discount，配置已建、过程未读取）\n- [ ] 14.4 停用场地倍率（enable_ratio，配置已建、过程未读取）\n- [ ] 15.管理员：查看用户统计数据\n- [ ] 16.管理员：查看特定日期期间统计数据\n- [ ] 17.管理员：按日统计\n- [ ] 18.管理员：按周统计\n- [ ] 19.管理员：按月统计\n- [x] 20.管理员：冻结/解封账户\n- [ ] 21.管理员：财务统计一览\n- [ ] 22.管理员：支付方式渠道统计数据\n- [ ] 23.管理员：退款订单统计\n- [ ] 24.管理员：当前占用/未占用场地查询\n- [ ] 25.触发：设置停用规则导致取消，自动无信用记录退款\n- [x] 26.自行重置密码（服务端串联 发码 → 验码 → 改密）\n- [x] 27.短信登录有效期可配置\n- [x] 28.短信登录\n- [ ] 29.管理员：支持配置是否允许会员等级降级\n- [ ] 30.会员等级自动降级\n- [ ] 31.等级买断（付费直升，买断后不参与自动降级）\n- [ ] 32.管理员：间隔轮询警告已超时订单\n- [x] 33.后端预留：查询用户登录态是否合法\n- [x] 34.管理员：支持配置是否允许换绑手机号\n- [x] 35.短信验证码存储\n- [x] 36.短信验证码验证",
+			"x": -2220,
+			"y": 0,
+			"width": 600,
+			"height": 1060
+		}
 	],
-	"edges":[
-		{"id":"e01","fromNode":"member","fromSide":"left","toNode":"level","toSide":"right","color":"4","label":"n : 1，享受"},
-		{"id":"e02","fromNode":"member","fromSide":"right","toNode":"resv","toSide":"left","color":"4","label":"1 : n，进行"},
-		{"id":"e21","fromNode":"resv","fromSide":"bottom","toNode":"bill","toSide":"top","color":"4","label":"1 : 1，产生"},
-		{"id":"e22","fromNode":"refund_rule","fromSide":"right","toNode":"bill","toSide":"left","color":"4","label":"1 : n，适用"},
-		{"id":"e06","fromNode":"resv","fromSide":"right","toNode":"court","toSide":"left","color":"4","label":"n : 1，占用"},
-		{"id":"e07","fromNode":"court","fromSide":"right","toNode":"apply_price","toSide":"left","color":"4","label":"n"},
-		{"id":"e08","fromNode":"apply_price","fromSide":"right","toNode":"price_rule","toSide":"left","color":"4","label":"n"},
-		{"id":"e09","fromNode":"apply_price","fromSide":"bottom","toNode":"court_price","toSide":"top","toEnd":"none"},
-		{"id":"e10","fromNode":"court","fromSide":"bottom","toNode":"apply_stop","toSide":"top","color":"4","label":"n"},
-		{"id":"e11","fromNode":"apply_stop","fromSide":"right","toNode":"court_stop","toSide":"left","toEnd":"none"},
-		{"id":"e12","fromNode":"apply_stop","fromSide":"bottom","toNode":"stop_rule","toSide":"top","color":"4","label":"n"},
-		{"id":"e13","fromNode":"level","fromSide":"top","toNode":"level_attr","toSide":"bottom","toEnd":"none"},
-		{"id":"e14","fromNode":"member","fromSide":"top","toNode":"member_attr","toSide":"bottom","toEnd":"none"},
-		{"id":"e15","fromNode":"resv","fromSide":"top","toNode":"resv_attr","toSide":"bottom","toEnd":"none"},
-		{"id":"e16","fromNode":"court","fromSide":"top","toNode":"court_attr","toSide":"bottom","toEnd":"none"},
-		{"id":"e17","fromNode":"bill","fromSide":"bottom","toNode":"bill_attr","toSide":"top","toEnd":"none"},
-		{"id":"e19","fromNode":"price_rule","fromSide":"top","toNode":"price_rule_attr","toSide":"bottom","toEnd":"none"},
-		{"id":"e20","fromNode":"stop_rule","fromSide":"bottom","toNode":"stop_rule_attr","toSide":"top","toEnd":"none"},
-		{"id":"e23","fromNode":"refund_rule","fromSide":"bottom","toNode":"refund_rule_attr","toSide":"top","toEnd":"none"},
-		{"id":"13bf48041e4c61e1","fromNode":"d925f25b187a272d","fromSide":"bottom","toNode":"1c446707c5a3a78c","toSide":"top","toEnd":"none"},
-		{"id":"f2f88ffb0fcfaf6a","fromNode":"member","fromSide":"left","toNode":"dddd32ef768dd707","toSide":"right","color":"4","label":"n : 1，建立"},
-		{"id":"6d1cba085bc05198","fromNode":"9ec2afba542d4946","fromSide":"bottom","toNode":"dddd32ef768dd707","toSide":"top","toEnd":"none"}
+	"edges": [
+		{
+			"id": "e01",
+			"fromNode": "member",
+			"fromSide": "left",
+			"toNode": "level",
+			"toSide": "right",
+			"color": "4",
+			"label": "n : 1，享受"
+		},
+		{
+			"id": "e02",
+			"fromNode": "member",
+			"fromSide": "right",
+			"toNode": "resv",
+			"toSide": "left",
+			"color": "4",
+			"label": "1 : n，进行"
+		},
+		{
+			"id": "e21",
+			"fromNode": "resv",
+			"fromSide": "bottom",
+			"toNode": "bill",
+			"toSide": "top",
+			"color": "4",
+			"label": "1 : 1，产生"
+		},
+		{
+			"id": "e22",
+			"fromNode": "refund_rule",
+			"fromSide": "right",
+			"toNode": "bill",
+			"toSide": "left",
+			"color": "4",
+			"label": "1 : n，适用"
+		},
+		{
+			"id": "e06",
+			"fromNode": "resv",
+			"fromSide": "right",
+			"toNode": "court",
+			"toSide": "left",
+			"color": "4",
+			"label": "n : 1，占用"
+		},
+		{
+			"id": "e07",
+			"fromNode": "court",
+			"fromSide": "right",
+			"toNode": "apply_price",
+			"toSide": "left",
+			"color": "4",
+			"label": "n"
+		},
+		{
+			"id": "e08",
+			"fromNode": "apply_price",
+			"fromSide": "right",
+			"toNode": "price_rule",
+			"toSide": "left",
+			"color": "4",
+			"label": "n"
+		},
+		{
+			"id": "e09",
+			"fromNode": "apply_price",
+			"fromSide": "bottom",
+			"toNode": "court_price",
+			"toSide": "top",
+			"toEnd": "none"
+		},
+		{
+			"id": "e10",
+			"fromNode": "court",
+			"fromSide": "bottom",
+			"toNode": "apply_stop",
+			"toSide": "top",
+			"color": "4",
+			"label": "n"
+		},
+		{
+			"id": "e11",
+			"fromNode": "apply_stop",
+			"fromSide": "right",
+			"toNode": "court_stop",
+			"toSide": "left",
+			"toEnd": "none"
+		},
+		{
+			"id": "e12",
+			"fromNode": "apply_stop",
+			"fromSide": "bottom",
+			"toNode": "stop_rule",
+			"toSide": "top",
+			"color": "4",
+			"label": "n"
+		},
+		{
+			"id": "e13",
+			"fromNode": "level",
+			"fromSide": "top",
+			"toNode": "level_attr",
+			"toSide": "bottom",
+			"toEnd": "none"
+		},
+		{
+			"id": "e14",
+			"fromNode": "member",
+			"fromSide": "top",
+			"toNode": "member_attr",
+			"toSide": "bottom",
+			"toEnd": "none"
+		},
+		{
+			"id": "e15",
+			"fromNode": "resv",
+			"fromSide": "top",
+			"toNode": "resv_attr",
+			"toSide": "bottom",
+			"toEnd": "none"
+		},
+		{
+			"id": "e16",
+			"fromNode": "court",
+			"fromSide": "top",
+			"toNode": "court_attr",
+			"toSide": "bottom",
+			"toEnd": "none"
+		},
+		{
+			"id": "e17",
+			"fromNode": "bill",
+			"fromSide": "bottom",
+			"toNode": "bill_attr",
+			"toSide": "top",
+			"toEnd": "none"
+		},
+		{
+			"id": "e19",
+			"fromNode": "price_rule",
+			"fromSide": "top",
+			"toNode": "price_rule_attr",
+			"toSide": "bottom",
+			"toEnd": "none"
+		},
+		{
+			"id": "e20",
+			"fromNode": "stop_rule",
+			"fromSide": "bottom",
+			"toNode": "stop_rule_attr",
+			"toSide": "top",
+			"toEnd": "none"
+		},
+		{
+			"id": "e23",
+			"fromNode": "refund_rule",
+			"fromSide": "bottom",
+			"toNode": "refund_rule_attr",
+			"toSide": "top",
+			"toEnd": "none"
+		},
+		{
+			"id": "13bf48041e4c61e1",
+			"fromNode": "d925f25b187a272d",
+			"fromSide": "bottom",
+			"toNode": "1c446707c5a3a78c",
+			"toSide": "top",
+			"toEnd": "none"
+		},
+		{
+			"id": "f2f88ffb0fcfaf6a",
+			"fromNode": "member",
+			"fromSide": "left",
+			"toNode": "dddd32ef768dd707",
+			"toSide": "right",
+			"color": "4",
+			"label": "n : 1，建立"
+		},
+		{
+			"id": "6d1cba085bc05198",
+			"fromNode": "9ec2afba542d4946",
+			"fromSide": "bottom",
+			"toNode": "dddd32ef768dd707",
+			"toSide": "top",
+			"toEnd": "none"
+		}
 	]
 }
