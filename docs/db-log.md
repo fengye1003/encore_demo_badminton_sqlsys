@@ -1,77 +1,58 @@
-# 数据库快照 · db_badminton_mgr（2026-12-02）
+# 数据库快照 · db_badminton_mgr（2026-12-04）
 
-> 16:34 ｜ MySQL 8.0.46 @ 127.0.0.1:3306 · utf8mb4
+> MySQL 8.0.46 · utf8mb4 · `sql/` 下脚本与库保持一致
 
 ## 一、文件
 
-| 文件 | 说明 |
-|---|---|
-| `db/db_badminton_mgr.sql` | 全库导出 37,468 B · sha256 `44b2cc7c07825e97…da06073` |
-| `queries/initializeTables.sql` | 建表过程（12 表 + DELIMITER） |
-| `queries/initializeViews.sql` | `v_registerMinInfo` + `v_finance` |
-| `queries/initializeProcedures.sql` | `proc_register` |
-| `queries/initializeConfig.sql` | `systemconfig` 唯一真源（4 个开关） |
-| `queries/seed-sample-data.sql` | 示例数据（不碰 systemconfig） |
-| `queries/initializeTriggers.sql` | **空壳**（只有 USE） |
+| 文件 | 大小 | 说明 |
+|---|---|---|
+| `db/db_badminton_mgr-2026-12-04.sql` | 116,795 B | 全库导出（结构 + 数据 + 例程 + 触发器） |
+| `sql/01_tables.sql` | 9,645 B | 建表过程 |
+| `sql/02_config.sql` | 623 B | 系统配置 |
+| `sql/03_seed_data.sql` | 9,698 B | 示例数据 |
+| `sql/04_views.sql` | 7,921 B | 14 个视图 |
+| `sql/05_procedures.sql` | 23,010 B | 17 个过程 |
+| `sql/06_cursor_procedures.sql` | 2,744 B | 2 个游标过程 |
+| `sql/07_functions.sql` | 4,239 B | 4 个函数 |
+| `sql/08_triggers.sql` | 4,854 B | 8 个触发器 |
 
-已与 `sql/` 下的脚本保持一致。
+## 二、对象统计
 
-## 二、结构要点
-
-| 对象 | 关键点 |
-|---|---|
-| `guest` | `g_id INT AUTO_INCREMENT`；`g_api_token`（UNIQUE `uk_guest_token`，登录态）；`g_sms_token` / `g_sms_req_t`（短信验证码）；`lv_id NOT NULL` **无默认值**（由过程决定） |
-| `bill` | **纯消费单**，`res_id NOT NULL + UNIQUE` ⇒ 与预约 **1:1**（3NF 无争议）；`bill_refund_p`（比例）+ `bill_refund_amt`（退款金额，结算列）成对存快照 |
-| `recharge` | **充值单**，`g_id → guest`（n:1）；`recharge_credit = amount + bonus` 生成列；`recharge_status` 含 `await`（创建≠到账）；`recharge_paytime` 记到账时刻 |
-| `v_registerMinInfo` | `g_id, g_name, g_tel, g_pswd_hash, lv_id`，**可插入**（注册走它） |
-| `v_finance` | `bill`(outcome) `UNION ALL` `recharge`(income)，只收 `paid/refunded/to_refund`，`occurred_at` 取到账时间 |
+```
+表 12 · 视图 14 · 过程 19 · 函数 4 · 触发器 8
+```
 
 ## 三、数据状态
 
-guests 8 · levels 4 · courts 6 · reservations 19 · bills 19 · recharges 0 · `v_finance` 18 行
-`guest.AUTO_INCREMENT = 9`（下个会员为 9）
-
-## 四、注册链验收（全过）
-
-| 用例 | 返回 |
+| 表 | 行数 |
 |---|---|
-| 正常注册 | `201 ok, g_id=9`，等级 L1、余额 0、token NULL |
-| 重复号码 | `409` |
-| 空姓名 | `400` |
-| 关闭注册 | `403` |
-| 临时加一级 `L0`（order=0、门槛 0/0）再注册 | `201`，新会员等级 = **L0**（证明起始等级源自数据，非硬编码） |
+| guest | 8（G005 冻结） |
+| guestlevel | 4（全部 auto，无买断行） |
+| court | 6 |
+| reservation | 19 |
+| bill | 19 |
+| recharge | 0 |
+| costrule / disablerule | 3 / 2 |
+| refundrule | 4 |
 
-## 五、已实现的过程（8 个）
+## 四、已完成能力
 
-| 过程 | 功能 | 验过 |
-|---|---|---|
-| `proc_register` | 注册（走 `v_registerMinInfo`，起始等级取零门槛最小级） | ✅ |
-| `proc_login` | 账号密码登录（签发/覆盖 `g_api_token`，冻结拦截） | ✅ |
-| `proc_update_profile` | 改姓名/密码（改密码即失效 token；只改姓名不动 token） | ✅ |
-| `proc_set_sms_token` | 发短信验证码 | ✅ |
-| `proc_validate_sms_token` | 验码（一次性消费，过期校验可开关） | ✅ |
-| `proc_sms_login` | 短信验证码登录 | ✅ |
-| `proc_get_tel_by_token` | 用 token 反查手机号 | ✅ |
-| `proc_tel_change` | 换绑手机号（成功后清 token） | ⚠️ 缺 1062 兜底 |
-| `proc_set_user_status` | 封禁 / 解封（封禁即清 token） | ✅ |
+- 账号：注册、密码登录、短信登录、改资料、换绑、封禁/解封、登出
+- 预约：估价、下单（冲突/停用/跨档/负余额四道闸门）、同事务开账单
+- 支付：账单支付（幂等 + 预约状态校验）、充值下单与支付回调
+- 会员：统计与等级自动刷新（触发器）、批量等级结算（游标）、买断层隔离、降级开关与延迟
+- 统计：日/周/月营收、渠道、退款、消费看板、等级分布、待支付、场地利用率
 
-短信登录链实测：发码 → 登录（签发 token）→ 反查电话 → 无效 token 401 → 重放 403 → 冻结账号 403。
+## 五、待办
 
-## 六、待办
+1. `proc_cancel_reservation`：单笔取消 + 阶梯退费
+2. 停用规则变更后批量取消（游标 + 三个触发器）
+3. 未支付超时置空（EVENT）
+4. 余额支付扣款
+5. 按周/月订单量统计（当前营收视图只含现金）
 
-1. `initializeTriggers.sql`：时段冲突检测、账单变更后刷新会员统计与等级、停用规则自动取消。
-2. **余额未对账**：`g_balance` 仍是示例初始值，与 `bill`/`recharge` 未联动。
-3. `proc_tel_change` 补 `1062 → 409` handler（并发重复号码现在会 500）。
-4. 待写：封禁/解封、充值、创建预约、停用规则批量取消（游标）。
-5. 可读性：`v_lv_configued` 拼写、tab/空格混排、过期注释。
+## 六、已知限制
 
-## 七、重建顺序
-
-```bash
-mysql ... < queries/initializeTables.sql
-mysql ... -e "CALL initializeTables();"
-mysql ... < queries/initializeConfig.sql
-mysql ... < queries/seed-sample-data.sql
-mysql ... < queries/initializeViews.sql
-mysql ... < queries/initializeProcedures.sql
-```
+- 时段冲突靠「函数 + 触发器」双重校验，但**并发下单仍有极小窗口**（范围重叠无法用唯一索引兜底）
+- 买断等级只能由过程直接设置，尚无购买流程
+- 余额支付（`bill_payment='balance'`）只标记不扣款

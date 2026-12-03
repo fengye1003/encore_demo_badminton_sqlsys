@@ -28,6 +28,7 @@ BEGIN
         lv_id           VARCHAR(64)   NOT NULL,
         lv_name         VARCHAR(256)  NOT NULL,
         lv_order        INT           NOT NULL UNIQUE,
+        lv_type         ENUM('auto','buyout') NOT NULL DEFAULT 'auto',
         lv_discount     DECIMAL(10,2) NOT NULL DEFAULT 1.00
                         CHECK (lv_discount >= 0 AND lv_discount <= 1),
         lv_min_cost     DECIMAL(10,2) NOT NULL DEFAULT 0.00
@@ -45,8 +46,7 @@ BEGIN
 				g_sms_token			VARCHAR(64)		DEFAULT NULL,
 				g_sms_req_t			TIMESTAMP			NOT NULL DEFAULT CURRENT_TIMESTAMP,
         g_tel           VARCHAR(32)   NOT NULL,
-        g_balance       DECIMAL(10,2) NOT NULL DEFAULT 0.00
-                        CHECK (g_balance >= 0),
+        g_balance       DECIMAL(10,2) NOT NULL DEFAULT 0.00,
         g_reg_time      TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
         g_status        ENUM('normal','suspend') NOT NULL DEFAULT 'normal',
         g_total_cost    DECIMAL(10,2) NOT NULL DEFAULT 0.00
@@ -73,8 +73,8 @@ BEGIN
         dis_rule_id     VARCHAR(64)  NOT NULL,
         dis_rule_loop   ENUM('once','daily','weekly','monthly','yearly') NOT NULL DEFAULT 'once',
         dis_wkmask      INT          DEFAULT NULL CHECK (dis_wkmask BETWEEN 0 AND 127),
-        dis_startdate   DATE         DEFAULT NULL,
-        dis_enddate     DATE         DEFAULT NULL,
+        dis_startdate   DATETIME         DEFAULT NULL,
+        dis_enddate     DATETIME         DEFAULT NULL,
         dis_starttime   TIME         DEFAULT NULL,
         dis_endtime     TIME         DEFAULT NULL,
         dis_reason      VARCHAR(256) DEFAULT NULL,
@@ -87,8 +87,8 @@ BEGIN
         cost_rule_id    VARCHAR(64)  NOT NULL,
         cost_rule_loop  ENUM('once','daily','weekly','monthly','yearly') NOT NULL DEFAULT 'daily',
         cost_wkmask     INT          DEFAULT NULL CHECK (cost_wkmask BETWEEN 0 AND 127),
-        cost_startdate  DATE         DEFAULT NULL,
-        cost_enddate    DATE         DEFAULT NULL,
+        cost_startdate  DATETIME         DEFAULT NULL,
+        cost_enddate    DATETIME         DEFAULT NULL,
         cost_starttime  TIME         DEFAULT NULL,
         cost_endtime    TIME         DEFAULT NULL,
         cost_msg        VARCHAR(256) DEFAULT NULL,

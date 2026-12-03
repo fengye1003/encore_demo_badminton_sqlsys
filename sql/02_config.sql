@@ -12,7 +12,8 @@ INSERT INTO systemconfig (sconfig_key, sconfig_value) VALUES
 ('enable_level_down' , 'true'),
 ('enable_tel_change' , 'true'),
 ('enable_sms_code_expire' , 'true'),
-('sms_expire_after_sec' , '900');
+('sms_expire_after_sec' , '900'),
+('delay_leveldown' , 'false');
 
 
 

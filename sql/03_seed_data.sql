@@ -33,11 +33,11 @@ INSERT INTO refundrule (rf_rule_id,rf_rule_hour,rf_rule_ratio,rf_rule_msg) VALUE
 INSERT INTO costrule (cost_rule_id,cost_rule_loop,cost_wkmask,cost_startdate,cost_enddate,cost_starttime,cost_endtime,cost_msg,cost_ratio) VALUES
 ('K1','daily',NULL,NULL,NULL,'08:00:00','18:00:00','平日白天 基础价',1.00),
 ('K2','daily',NULL,NULL,NULL,'18:00:00','22:00:00','平日晚间黄金时段',1.50),
-('K3','weekly',96,'2026-01-01','2026-12-31','08:00:00','22:00:00','周末全天',1.20);
+('K3','weekly',96,'2026-01-01 00:00:00','2026-12-31 23:59:59','08:00:00','22:00:00','周末全天',1.20);
 
 INSERT INTO disablerule (dis_rule_id,dis_rule_loop,dis_wkmask,dis_startdate,dis_enddate,dis_starttime,dis_endtime,dis_reason) VALUES
-('D1','weekly',1,'2026-01-01','2026-12-31','08:00:00','12:00:00','周一上午场地维护'),
-('D2','once',NULL,'2027-02-15','2027-02-21','00:00:00','23:59:59','春节闭馆');
+('D1','weekly',1,'2026-01-01 00:00:00','2026-12-31 23:59:59','08:00:00','12:00:00','周一上午场地维护'),
+('D2','once',NULL,'2027-02-15 00:00:00','2027-02-21 23:59:59','00:00:00','23:59:59','春节闭馆');
 
 INSERT INTO court (court_id,court_name,court_loc,court_basic_p,court_adv_day,court_mgr) VALUES
 ('C01','1号场','体育馆一层东区',40.00,7,'王师傅'),('C02','2号场','体育馆一层东区',40.00,7,'王师傅'),
