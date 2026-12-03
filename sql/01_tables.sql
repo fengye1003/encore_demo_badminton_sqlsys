@@ -1,10 +1,5 @@
 USE db_badminton_mgr;
 
-DROP PROCEDURE IF EXISTS initializeTables;
-
-DELIMITER $$
-CREATE PROCEDURE initializeTables()
-BEGIN
     DROP TABLE IF EXISTS recharge;
     DROP TABLE IF EXISTS bill;
     DROP TABLE IF EXISTS reservation;
@@ -149,7 +144,7 @@ BEGIN
         bill_disc_ss    DOUBLE        NOT NULL DEFAULT 0    CHECK (bill_disc_ss >= 0 AND bill_disc_ss <= 1),
         bill_needpay    DECIMAL(10,2) NOT NULL CHECK (bill_needpay >= 0),
         bill_paid       DECIMAL(10,2) NOT NULL DEFAULT 0.00 CHECK (bill_paid >= 0),
-        bill_status     ENUM('await','paid','refunded','to_refund') NOT NULL DEFAULT 'await',
+        bill_status     ENUM('await','paid','refunded','to_refund','canceled') NOT NULL DEFAULT 'await',
         bill_refund_t   TIMESTAMP     NULL DEFAULT NULL,
         bill_refund_p   DECIMAL(10,2) NOT NULL DEFAULT 0.00
                         CHECK (bill_refund_p >= 0 AND bill_refund_p <= 1),
@@ -174,7 +169,7 @@ BEGIN
         recharge_amount   DECIMAL(10,2) NOT NULL CHECK (recharge_amount > 0),
         recharge_bonus    DECIMAL(10,2) NOT NULL DEFAULT 0.00 CHECK (recharge_bonus >= 0),
         recharge_credit   DECIMAL(10,2) GENERATED ALWAYS AS (recharge_amount + recharge_bonus) STORED,
-        recharge_status   ENUM('await','paid','refunded','to_refund') NOT NULL DEFAULT 'await',
+        recharge_status   ENUM('await','paid','refunded','to_refund','canceled') NOT NULL DEFAULT 'await',
         recharge_payment  VARCHAR(128)  DEFAULT NULL,
         recharge_time     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
         recharge_paytime  TIMESTAMP     NULL DEFAULT NULL,
@@ -185,6 +180,3 @@ BEGIN
         KEY idx_recharge_status (recharge_status),
         CONSTRAINT fk_recharge_guest FOREIGN KEY (g_id) REFERENCES guest(g_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-END$$
-DELIMITER ;
--- CALL initializeTables();

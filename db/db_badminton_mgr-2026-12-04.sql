@@ -49,6 +49,49 @@ LOCK TABLES `apply_disablerule` WRITE;
 INSERT INTO `apply_disablerule` VALUES ('C01','D1'),('C02','D1'),('C03','D1'),('C01','D2'),('C02','D2'),('C03','D2'),('C04','D2'),('C05','D2'),('C06','D2');
 /*!40000 ALTER TABLE `apply_disablerule` ENABLE KEYS */;
 UNLOCK TABLES;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`127.0.0.1`*/ /*!50003 TRIGGER `trg_apply_dis_ai_refund` AFTER INSERT ON `apply_disablerule` FOR EACH ROW BEGIN
+	DECLARE v_cnt INT DEFAULT 0;
+	DECLARE v_c   INT DEFAULT 0;
+	DECLARE v_m   VARCHAR(128);
+	CALL proc_refund_after_dis_change(NEW.dis_rule_id, v_cnt, v_c, v_m);
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`127.0.0.1`*/ /*!50003 TRIGGER `trg_apply_dis_au_refund` AFTER UPDATE ON `apply_disablerule` FOR EACH ROW BEGIN
+	DECLARE v_cnt INT DEFAULT 0;
+	DECLARE v_c   INT DEFAULT 0;
+	DECLARE v_m   VARCHAR(128);
+	CALL proc_refund_after_dis_change(NEW.dis_rule_id, v_cnt, v_c, v_m);
+	IF OLD.dis_rule_id <> NEW.dis_rule_id THEN
+		CALL proc_refund_after_dis_change(OLD.dis_rule_id, v_cnt, v_c, v_m);
+	END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 DROP TABLE IF EXISTS `bill`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -60,7 +103,7 @@ CREATE TABLE `bill` (
   `bill_disc_ss` double NOT NULL DEFAULT '0',
   `bill_needpay` decimal(10,2) NOT NULL,
   `bill_paid` decimal(10,2) NOT NULL DEFAULT '0.00',
-  `bill_status` enum('await','paid','refunded','to_refund') NOT NULL DEFAULT 'await',
+  `bill_status` enum('await','paid','refunded','to_refund','canceled') NOT NULL DEFAULT 'await',
   `bill_refund_t` timestamp NULL DEFAULT NULL,
   `bill_refund_p` decimal(10,2) NOT NULL DEFAULT '0.00',
   `bill_refund_amt` decimal(10,2) NOT NULL DEFAULT '0.00',
@@ -72,8 +115,8 @@ CREATE TABLE `bill` (
   PRIMARY KEY (`bill_id`),
   UNIQUE KEY `uk_bill_res` (`res_id`),
   KEY `idx_bill_status` (`bill_status`),
-  KEY `fk_bill_rf` (`rf_rule_id`),
   KEY `idx_bill_paytime` (`bill_paytime`),
+  KEY `fk_bill_rf` (`rf_rule_id`),
   CONSTRAINT `fk_bill_res` FOREIGN KEY (`res_id`) REFERENCES `reservation` (`res_id`),
   CONSTRAINT `fk_bill_rf` FOREIGN KEY (`rf_rule_id`) REFERENCES `refundrule` (`rf_rule_id`),
   CONSTRAINT `bill_chk_1` CHECK ((`bill_ori_cost` >= 0)),
@@ -109,7 +152,7 @@ DELIMITER ;;
 		WHERE r.res_id = NEW.res_id;
 	END IF;
 
-	IF NEW.bill_status = 'refunded' AND OLD.bill_status <> 'refunded' THEN
+	IF NEW.bill_status = 'refunded' AND OLD.bill_status <> 'refunded' AND NEW.bill_admin_cancel = 0 THEN
 		UPDATE guest g
 		JOIN reservation r ON r.g_id = g.g_id
 		SET g.g_refund_res  = g.g_refund_res + 1,
@@ -276,6 +319,26 @@ LOCK TABLES `disablerule` WRITE;
 INSERT INTO `disablerule` VALUES ('D1','weekly',1,'2026-01-01 00:00:00','2026-12-31 23:59:59','08:00:00','12:00:00','周一上午场地维护'),('D2','once',NULL,'2027-02-15 00:00:00','2027-02-21 23:59:59','00:00:00','23:59:59','春节闭馆');
 /*!40000 ALTER TABLE `disablerule` ENABLE KEYS */;
 UNLOCK TABLES;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`127.0.0.1`*/ /*!50003 TRIGGER `trg_dis_au_refund` AFTER UPDATE ON `disablerule` FOR EACH ROW BEGIN
+	DECLARE v_cnt INT DEFAULT 0;
+	DECLARE v_c   INT DEFAULT 0;
+	DECLARE v_m   VARCHAR(128);
+	CALL proc_refund_after_dis_change(NEW.dis_rule_id, v_cnt, v_c, v_m);
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 DROP TABLE IF EXISTS `guest`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -299,15 +362,15 @@ CREATE TABLE `guest` (
   UNIQUE KEY `uk_guest_token` (`g_api_token`),
   KEY `fk_guest_lv` (`lv_id`),
   CONSTRAINT `fk_guest_lv` FOREIGN KEY (`lv_id`) REFERENCES `guestlevel` (`lv_id`),
-  CONSTRAINT `guest_chk_2` CHECK ((`g_total_cost` >= 0)),
-  CONSTRAINT `guest_chk_3` CHECK ((`g_total_res` >= 0)),
-  CONSTRAINT `guest_chk_4` CHECK ((`g_refund_res` >= 0))
+  CONSTRAINT `guest_chk_1` CHECK ((`g_total_cost` >= 0)),
+  CONSTRAINT `guest_chk_2` CHECK ((`g_total_res` >= 0)),
+  CONSTRAINT `guest_chk_3` CHECK ((`g_refund_res` >= 0))
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `guest` WRITE;
 /*!40000 ALTER TABLE `guest` DISABLE KEYS */;
-INSERT INTO `guest` VALUES (1,'张伟','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-02 16:33:18','+8613800000001',500.00,'2026-09-12 02:20:00','normal',192.00,4,1,'L1'),(2,'李娜','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-02 16:16:11','+8613800000002',300.00,'2026-09-20 07:30:00','normal',142.50,3,1,'L1'),(3,'王强','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-02 16:16:11','+8613800000003',0.00,'2026-10-02 01:10:00','normal',0.00,0,0,'L1'),(4,'赵敏','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-02 16:16:11','+8613800000004',1200.00,'2026-08-15 11:40:00','normal',604.20,5,0,'L3'),(5,'陈晨','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-02 16:16:11','+8613800000005',80.00,'2026-10-18 06:00:00','suspend',0.00,0,0,'L1'),(6,'刘洋','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-02 16:16:11','+8613800000006',2000.00,'2026-07-30 03:00:00','normal',342.00,5,0,'L2'),(7,'孙悦','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-02 16:16:11','+8613800000007',0.00,'2026-11-25 12:15:00','normal',0.00,0,0,'L1'),(8,'周涛','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-02 16:16:11','+8613800000008',350.00,'2026-10-28 00:50:00','normal',36.00,1,0,'L1');
+INSERT INTO `guest` VALUES (1,'张伟','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-03 17:25:24','+8613800000001',500.00,'2026-09-12 02:20:00','normal',222.00,5,1,'L2'),(2,'李娜','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-03 17:25:24','+8613800000002',300.00,'2026-09-20 07:30:00','normal',142.50,3,1,'L1'),(3,'王强','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-03 17:25:24','+8613800000003',0.00,'2026-10-02 01:10:00','normal',0.00,0,0,'L1'),(4,'赵敏','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-03 17:25:24','+8613800000004',1200.00,'2026-08-15 11:40:00','normal',604.20,5,0,'L3'),(5,'陈晨','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-03 17:25:24','+8613800000005',80.00,'2026-10-18 06:00:00','suspend',0.00,0,0,'L1'),(6,'刘洋','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-03 17:25:24','+8613800000006',2000.00,'2026-07-30 03:00:00','normal',342.00,5,0,'L2'),(7,'孙悦','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-03 17:25:24','+8613800000007',0.00,'2026-11-25 12:15:00','normal',0.00,0,0,'L1'),(8,'周涛','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-03 17:25:24','+8613800000008',350.00,'2026-10-28 00:50:00','normal',36.00,1,0,'L1');
 /*!40000 ALTER TABLE `guest` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -340,7 +403,7 @@ CREATE TABLE `guestlevel` (
   `lv_name` varchar(256) NOT NULL,
   `lv_order` int NOT NULL,
   `lv_type` enum('auto','buyout') NOT NULL DEFAULT 'auto',
-  `lv_discount` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `lv_discount` decimal(10,2) NOT NULL DEFAULT '1.00',
   `lv_min_cost` decimal(10,2) NOT NULL DEFAULT '0.00',
   `lv_min_ratio` double NOT NULL DEFAULT '0',
   PRIMARY KEY (`lv_id`),
@@ -365,7 +428,7 @@ CREATE TABLE `recharge` (
   `recharge_amount` decimal(10,2) NOT NULL,
   `recharge_bonus` decimal(10,2) NOT NULL DEFAULT '0.00',
   `recharge_credit` decimal(10,2) GENERATED ALWAYS AS ((`recharge_amount` + `recharge_bonus`)) STORED,
-  `recharge_status` enum('await','paid','refunded','to_refund') NOT NULL DEFAULT 'await',
+  `recharge_status` enum('await','paid','refunded','to_refund','canceled') NOT NULL DEFAULT 'await',
   `recharge_payment` varchar(128) DEFAULT NULL,
   `recharge_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `recharge_paytime` timestamp NULL DEFAULT NULL,
@@ -562,6 +625,19 @@ SET @saved_cs_client     = @@character_set_client;
  1 AS `res_id`,
  1 AS `g_id`,
  1 AS `g_name`*/;
+SET character_set_client = @saved_cs_client;
+DROP TABLE IF EXISTS `v_court_rate`;
+/*!50001 DROP VIEW IF EXISTS `v_court_rate`*/;
+SET @saved_cs_client     = @@character_set_client;
+/*!50503 SET character_set_client = utf8mb4 */;
+/*!50001 CREATE VIEW `v_court_rate` AS SELECT 
+ 1 AS `court_id`,
+ 1 AS `court_name`,
+ 1 AS `court_loc`,
+ 1 AS `court_basic_p`,
+ 1 AS `court_adv_day`,
+ 1 AS `rate_windows`,
+ 1 AS `closed_windows`*/;
 SET character_set_client = @saved_cs_client;
 DROP TABLE IF EXISTS `v_daily_revenue`;
 /*!50001 DROP VIEW IF EXISTS `v_daily_revenue`*/;
@@ -971,7 +1047,7 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `initializeTables` */;
+/*!50003 DROP PROCEDURE IF EXISTS `proc_cancel_reservation` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
 /*!50003 SET @saved_col_connection = @@collation_connection */ ;
@@ -981,161 +1057,79 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`127.0.0.1` PROCEDURE `initializeTables`()
+CREATE DEFINER=`root`@`127.0.0.1` PROCEDURE `proc_cancel_reservation`(  
+	IN  p_res_id VARCHAR(64),
+	IN  p_admin  TINYINT,
+	OUT p_code   INT,
+	OUT p_msg    VARCHAR(128))
 BEGIN
-    DROP TABLE IF EXISTS bill;
-    DROP TABLE IF EXISTS reservation;
-    DROP TABLE IF EXISTS apply_disablerule;
-    DROP TABLE IF EXISTS apply_costrule;
-    DROP TABLE IF EXISTS court;
-    DROP TABLE IF EXISTS costrule;
-    DROP TABLE IF EXISTS disablerule;
-    DROP TABLE IF EXISTS refundrule;
-    DROP TABLE IF EXISTS guest;
-    DROP TABLE IF EXISTS guestlevel;
-    DROP TABLE IF EXISTS systemconfig;
+	DECLARE v_gid     INT;
+	DECLARE v_rstatus VARCHAR(16);
+	DECLARE v_start   DATETIME;
+	DECLARE v_bill    VARCHAR(64);
+	DECLARE v_bstatus VARCHAR(16);
+	DECLARE v_paid    DECIMAL(10,2);
+	DECLARE v_hours   INT;
+	DECLARE v_ratio   DECIMAL(10,2) DEFAULT 0.00;
+	DECLARE v_amt     DECIMAL(10,2) DEFAULT 0.00;
+	DECLARE v_rule    VARCHAR(64);
 
-    CREATE TABLE systemconfig(
-        sconfig_key     VARCHAR(64)  NOT NULL,
-        sconfig_value   VARCHAR(256) DEFAULT NULL,
-        PRIMARY KEY(sconfig_key)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+	SET p_code = 0, p_msg = '';
 
-    CREATE TABLE guestlevel(
-        lv_id           VARCHAR(64)   NOT NULL,
-        lv_name         VARCHAR(256)  NOT NULL,
-        lv_order        INT           NOT NULL UNIQUE,
-        lv_discount     DECIMAL(10,2) NOT NULL DEFAULT 0.00
-                        CHECK (lv_discount >= 0 AND lv_discount <= 1),
-        lv_min_cost     DECIMAL(10,2) NOT NULL DEFAULT 0.00
-                        CHECK (lv_min_cost >= 0),
-        lv_min_ratio    DOUBLE        NOT NULL DEFAULT 0
-                        CHECK (lv_min_ratio >= 0 AND lv_min_ratio <= 1),
-        PRIMARY KEY(lv_id)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+	SELECT r.g_id, r.res_status, r.res_time
+	  INTO v_gid, v_rstatus, v_start
+	  FROM reservation r
+	 WHERE r.res_id = p_res_id;
 
-    CREATE TABLE guest(
-        g_id            INT           NOT NULL AUTO_INCREMENT,
-        g_name          VARCHAR(256)  NOT NULL,
-        g_pswd_hash     VARCHAR(256)  NOT NULL,
-        g_tel           VARCHAR(32)   NOT NULL,
-        g_balance       DECIMAL(10,2) NOT NULL DEFAULT 0.00
-                        CHECK (g_balance >= 0),
-        g_reg_time      TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        g_status        ENUM('normal','suspend') NOT NULL DEFAULT 'normal',
-        g_total_cost    DECIMAL(10,2) NOT NULL DEFAULT 0.00
-                        CHECK (g_total_cost >= 0),
-        g_total_res     INT           NOT NULL DEFAULT 0 CHECK (g_total_res >= 0),
-        g_refund_res    INT           NOT NULL DEFAULT 0 CHECK (g_refund_res >= 0),
-        lv_id           VARCHAR(64)   NOT NULL,
-        PRIMARY KEY(g_id),
-        UNIQUE KEY uk_guest_tel (g_tel),
-        CONSTRAINT fk_guest_lv FOREIGN KEY (lv_id) REFERENCES guestlevel(lv_id)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+	IF v_gid IS NULL THEN
+		SET p_code = 404, p_msg = 'reservation not found';
 
-    CREATE TABLE refundrule(
-        rf_rule_id      VARCHAR(64) NOT NULL,
-        rf_rule_hour    DOUBLE      NOT NULL CHECK (rf_rule_hour >= 0),
-        rf_rule_ratio   DOUBLE      NOT NULL CHECK (rf_rule_ratio >= 0 AND rf_rule_ratio <= 1),
-        rf_rule_msg     VARCHAR(256) DEFAULT NULL,
-        PRIMARY KEY(rf_rule_id),
-        UNIQUE KEY uk_rf_hour (rf_rule_hour)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+	ELSEIF v_rstatus NOT IN ('await','reserved') THEN
+		SET p_code = 409, p_msg = CONCAT('illegal state: ', v_rstatus);
 
-    CREATE TABLE disablerule(
-        dis_rule_id     VARCHAR(64)  NOT NULL,
-        dis_rule_loop   ENUM('once','daily','weekly','monthly','yearly') NOT NULL DEFAULT 'once',
-        dis_wkmask      INT          DEFAULT NULL CHECK (dis_wkmask BETWEEN 0 AND 127),
-        dis_startdate   DATE         DEFAULT NULL,
-        dis_enddate     DATE         DEFAULT NULL,
-        dis_starttime   TIME         DEFAULT NULL,
-        dis_endtime     TIME         DEFAULT NULL,
-        dis_reason      VARCHAR(256) DEFAULT NULL,
-        PRIMARY KEY(dis_rule_id),
-        CHECK (dis_enddate  IS NULL OR dis_startdate IS NULL OR dis_enddate  >= dis_startdate),
-        CHECK (dis_endtime  IS NULL OR dis_starttime IS NULL OR dis_endtime  >  dis_starttime)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+	ELSE
+		SELECT bill_id, bill_status, bill_paid
+		  INTO v_bill, v_bstatus, v_paid
+		  FROM bill WHERE res_id = p_res_id LIMIT 1;
 
-    CREATE TABLE costrule(
-        cost_rule_id    VARCHAR(64)  NOT NULL,
-        cost_rule_loop  ENUM('once','daily','weekly','monthly','yearly') NOT NULL DEFAULT 'daily',
-        cost_wkmask     INT          DEFAULT NULL CHECK (cost_wkmask BETWEEN 0 AND 127),
-        cost_startdate  DATE         DEFAULT NULL,
-        cost_enddate    DATE         DEFAULT NULL,
-        cost_starttime  TIME         DEFAULT NULL,
-        cost_endtime    TIME         DEFAULT NULL,
-        cost_msg        VARCHAR(256) DEFAULT NULL,
-        cost_ratio      DOUBLE       NOT NULL DEFAULT 1.00 CHECK (cost_ratio > 0),
-        PRIMARY KEY(cost_rule_id),
-        CHECK (cost_enddate IS NULL OR cost_startdate IS NULL OR cost_enddate >= cost_startdate),
-        CHECK (cost_endtime IS NULL OR cost_starttime IS NULL OR cost_endtime >  cost_starttime)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+		IF v_bstatus = 'paid' THEN
+			SET v_hours = TIMESTAMPDIFF(HOUR, NOW(), v_start);
 
-    CREATE TABLE court(
-        court_id        VARCHAR(64)   NOT NULL,
-        court_name      VARCHAR(256)  NOT NULL,
-        court_loc       VARCHAR(256)  DEFAULT NULL,
-        court_basic_p   DECIMAL(10,2) NOT NULL CHECK (court_basic_p >= 0),
-        court_adv_day   INT           NOT NULL DEFAULT 7 CHECK (court_adv_day >= 0),
-        court_mgr       VARCHAR(256)  DEFAULT NULL,
-        PRIMARY KEY(court_id)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+			SELECT rf_rule_id, rf_rule_ratio
+			  INTO v_rule, v_ratio
+			  FROM refundrule
+			 WHERE rf_rule_hour <= v_hours
+			 ORDER BY rf_rule_hour DESC
+			 LIMIT 1;
 
-    CREATE TABLE apply_costrule(
-        court_id        VARCHAR(64) NOT NULL,
-        cost_rule_id    VARCHAR(64) NOT NULL,
-        PRIMARY KEY(court_id, cost_rule_id),
-        CONSTRAINT fk_ac_rule  FOREIGN KEY (cost_rule_id) REFERENCES costrule(cost_rule_id),
-        CONSTRAINT fk_ac_court FOREIGN KEY (court_id)     REFERENCES court(court_id)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+			SET v_ratio = IFNULL(v_ratio, 0.00);
+			SET v_amt   = ROUND(v_paid * v_ratio, 2);
 
-    CREATE TABLE apply_disablerule(
-        court_id        VARCHAR(64) NOT NULL,
-        dis_rule_id     VARCHAR(64) NOT NULL,
-        PRIMARY KEY(court_id, dis_rule_id),
-        CONSTRAINT fk_ad_rule  FOREIGN KEY (dis_rule_id) REFERENCES disablerule(dis_rule_id),
-        CONSTRAINT fk_ad_court FOREIGN KEY (court_id)     REFERENCES court(court_id)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+			UPDATE bill
+			   SET bill_status       = 'refunded',
+			       bill_refund_p     = v_ratio,
+			       bill_refund_amt   = v_amt,
+			       bill_refund_t     = NOW(),
+			       rf_rule_id        = v_rule,
+			       bill_admin_cancel = IF(COALESCE(p_admin, 0) = 1, 1, bill_admin_cancel)
+			 WHERE bill_id = v_bill;
 
-    CREATE TABLE reservation(
-        res_id              VARCHAR(64) NOT NULL,
-        res_generate_time   TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        res_time            TIMESTAMP   NOT NULL,
-        res_duration        TIME        NOT NULL,
-        res_status          ENUM('await','reserved','completed','canceled') NOT NULL DEFAULT 'await',
-        res_total_costumers INT         NOT NULL DEFAULT 1 CHECK (res_total_costumers >= 1),
-        res_msg             VARCHAR(256) DEFAULT NULL,
-        g_id                INT         NOT NULL,
-        court_id            VARCHAR(64) NOT NULL,
-        PRIMARY KEY(res_id),
-        KEY idx_res_guest_time (g_id, res_time),
-        KEY idx_res_court_time (court_id, res_time),
-        CONSTRAINT fk_res_guest FOREIGN KEY (g_id)     REFERENCES guest(g_id),
-        CONSTRAINT fk_res_court FOREIGN KEY (court_id) REFERENCES court(court_id)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+			UPDATE guest SET g_balance = g_balance + v_amt WHERE g_id = v_gid;
 
-    CREATE TABLE bill(
-        bill_id         VARCHAR(64)   NOT NULL,
-        bill_ori_cost   DECIMAL(10,2) NOT NULL CHECK (bill_ori_cost >= 0),
-        bill_feex_ss    DOUBLE        NOT NULL DEFAULT 1.00 CHECK (bill_feex_ss > 0),
-        bill_disc_ss    DOUBLE        NOT NULL DEFAULT 0    CHECK (bill_disc_ss >= 0 AND bill_disc_ss <= 1),
-        bill_needpay    DECIMAL(10,2) NOT NULL CHECK (bill_needpay >= 0),
-        bill_paid       DECIMAL(10,2) NOT NULL DEFAULT 0.00 CHECK (bill_paid >= 0),
-        bill_status     ENUM('await','paid','refunded','to_refund') NOT NULL DEFAULT 'await',
-        bill_refund_t   TIMESTAMP     NULL DEFAULT NULL,
-        bill_refund_p   DECIMAL(10,2) NOT NULL DEFAULT 0.00
-                        CHECK (bill_refund_p >= 0 AND bill_refund_p <= 1),
-        rf_rule_id      VARCHAR(64)   DEFAULT NULL,
-        bill_payment    VARCHAR(128)  DEFAULT NULL,
-        bill_paytime    TIMESTAMP     NULL DEFAULT NULL,
-        bill_msg        VARCHAR(256)  DEFAULT NULL,
-        res_id          VARCHAR(64)   NOT NULL,
-        PRIMARY KEY(bill_id),
-        UNIQUE KEY uk_bill_res (res_id),
-        KEY idx_bill_status (bill_status),
-        CONSTRAINT fk_bill_res FOREIGN KEY (res_id)     REFERENCES reservation(res_id),
-        CONSTRAINT fk_bill_rf  FOREIGN KEY (rf_rule_id) REFERENCES refundrule(rf_rule_id)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+		ELSE
+			UPDATE bill
+			   SET bill_status       = 'canceled',
+			       bill_admin_cancel = IF(COALESCE(p_admin, 0) = 1, 1, bill_admin_cancel)
+			 WHERE bill_id = v_bill AND bill_status = 'await';
+		END IF;
+
+		UPDATE reservation
+		   SET res_status = 'canceled'
+		 WHERE res_id = p_res_id;
+
+		SET p_code = 200;
+		SET p_msg  = CONCAT('canceled, ratio=', v_ratio, ', refund=', v_amt);
+	END IF;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -1762,33 +1756,51 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`127.0.0.1` PROCEDURE `proc_refund_after_dis_change`(
-OUT p_code INT,
-OUT p_msg VARCHAR(128))
+CREATE DEFINER=`root`@`127.0.0.1` PROCEDURE `proc_refund_after_dis_change`(  
+	IN  p_rule_id VARCHAR(64),
+	OUT p_cnt     INT,
+	OUT p_code    INT,
+	OUT p_msg     VARCHAR(128))
 BEGIN
-	DECLARE v_resid VARCHAR(64);
-	DECLARE v_cid VARCHAR(64);
-	DECLARE v_resdate DATE;
-	DECLARE v_restime TIMESTAMP;
-	DECLARE v_resdura TIME;
-	DECLARE v_done TINYINT DEFAULT 0;
+	DECLARE v_done   INT DEFAULT 0;
+	DECLARE v_res    VARCHAR(64);
+	DECLARE v_court  VARCHAR(64);
+	DECLARE v_time   DATETIME;
+	DECLARE v_dur    TIME;
+	DECLARE v_rc     INT DEFAULT 0;
+	DECLARE v_rm     VARCHAR(128);
+
 	DECLARE cur CURSOR FOR
-		SELECT res_id, court_id, res_date, res_time, res_duration FROM reservation;
-		
-	DECLARE CONTINUE HANDLER FOR NOT FOUND 
-		SET v_done = 1;
-	
+		SELECT r.res_id, r.court_id, r.res_time, r.res_duration
+		  FROM reservation r
+		  JOIN apply_disablerule ad ON ad.court_id = r.court_id
+		 WHERE ad.dis_rule_id = p_rule_id
+		   AND r.res_status IN ('await','reserved');
+
+	DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
+
+	SET p_cnt = 0, p_code = 0, p_msg = '';
+
 	OPEN cur;
-	
+
 	WHILE v_done <> 1 DO
-		FETCH cur INTO v_resid, v_cid, v_resdate, v_restime, v_resdura;
+		FETCH cur INTO v_res, v_court, v_time, v_dur;
+
 		IF v_done <> 1 THEN
-			
-			SELECT TRUE;
+			IF private_func_is_disabled_dur(v_court, v_time, v_dur) = 1 THEN
+				SET v_rc = 0;
+				CALL proc_cancel_reservation(v_res, 1, v_rc, v_rm);
+				IF v_rc = 200 THEN
+					SET p_cnt = p_cnt + 1;
+				END IF;
+			END IF;
 		END IF;
 	END WHILE;
 
-	
+	CLOSE cur;
+
+	SET p_code = 200;
+	SET p_msg  = CONCAT('affected ', p_cnt);
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -2260,6 +2272,208 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `setup_install_config` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`127.0.0.1` PROCEDURE `setup_install_config`()
+BEGIN
+	DELETE FROM systemconfig;
+	
+	INSERT INTO systemconfig (sconfig_key, sconfig_value) VALUES
+	('sys_ver',         'v1.0'),
+	('enable_reg',      'true'),   
+	('enable_reserve',  'true'),   
+	('enable_discount', 'true'),   
+	('enable_ratio',    'true'),   
+	('enable_level_down' , 'true'),
+	('enable_tel_change' , 'true'),
+	('enable_sms_code_expire' , 'true'),
+	('sms_expire_after_sec' , '900'),
+	('delay_leveldown' , 'false');
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `setup_install_seed` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`127.0.0.1` PROCEDURE `setup_install_seed`()
+BEGIN
+	DELETE FROM bill;
+	DELETE FROM recharge;
+	DELETE FROM reservation;
+	DELETE FROM apply_disablerule;
+	DELETE FROM apply_costrule;
+	DELETE FROM court;
+	DELETE FROM costrule;
+	DELETE FROM disablerule;
+	DELETE FROM refundrule;
+	DELETE FROM guest;
+	DELETE FROM guestlevel;
+	INSERT INTO guestlevel (lv_id,lv_name,lv_order,lv_discount,lv_min_cost,lv_min_ratio) VALUES
+	('L1','普通会员',1,0.00,0,0.000),('L2','银卡会员',2,0.05,200,0.700),
+	('L3','金卡会员',3,0.10,600,0.850),('L4','钻石会员',4,0.15,1500,0.950);
+	
+	INSERT INTO refundrule (rf_rule_id,rf_rule_hour,rf_rule_ratio,rf_rule_msg) VALUES
+	('RF48',48,1.00,'提前48小时以上，全额退款'),('RF24',24,0.80,'提前24至48小时，退80%'),
+	('RF02',2,0.50,'提前2至24小时，退50%'),('RF00',0,0.00,'不足2小时，不予退款');
+	
+	INSERT INTO costrule (cost_rule_id,cost_rule_loop,cost_wkmask,cost_startdate,cost_enddate,cost_starttime,cost_endtime,cost_msg,cost_ratio) VALUES
+	('K1','daily',NULL,NULL,NULL,'08:00:00','18:00:00','平日白天 基础价',1.00),
+	('K2','daily',NULL,NULL,NULL,'18:00:00','22:00:00','平日晚间黄金时段',1.50),
+	('K3','weekly',96,'2026-01-01 00:00:00','2026-12-31 23:59:59','08:00:00','22:00:00','周末全天',1.20);
+	
+	INSERT INTO disablerule (dis_rule_id,dis_rule_loop,dis_wkmask,dis_startdate,dis_enddate,dis_starttime,dis_endtime,dis_reason) VALUES
+	('D1','weekly',1,'2026-01-01 00:00:00','2026-12-31 23:59:59','08:00:00','12:00:00','周一上午场地维护'),
+	('D2','once',NULL,'2027-02-15 00:00:00','2027-02-21 23:59:59','00:00:00','23:59:59','春节闭馆');
+	
+	INSERT INTO court (court_id,court_name,court_loc,court_basic_p,court_adv_day,court_mgr) VALUES
+	('C01','1号场','体育馆一层东区',40.00,7,'王师傅'),('C02','2号场','体育馆一层东区',40.00,7,'王师傅'),
+	('C03','3号场','体育馆二层',30.00,5,'李师傅'),('C04','4号场','体育馆二层',30.00,5,'李师傅'),
+	('C05','5号场','VIP馆',45.00,10,'王师傅'),('C06','6号场','体育馆三层',25.00,3,'赵师傅');
+	
+	INSERT INTO apply_costrule (court_id,cost_rule_id) VALUES
+	('C01','K1'),('C01','K2'),('C01','K3'),('C02','K1'),('C02','K2'),('C02','K3'),
+	('C03','K1'),('C03','K2'),('C03','K3'),('C04','K1'),('C04','K2'),('C04','K3'),
+	('C05','K1'),('C05','K2'),('C05','K3'),('C06','K1'),('C06','K2'),('C06','K3');
+	
+	INSERT INTO apply_disablerule (court_id,dis_rule_id) VALUES
+	('C01','D1'),('C02','D1'),('C03','D1'),
+	('C01','D2'),('C02','D2'),('C03','D2'),('C04','D2'),('C05','D2'),('C06','D2');
+	
+	INSERT INTO guest (g_id,g_name,g_pswd_hash,g_tel,g_balance,g_reg_time,g_status,g_total_cost,g_total_res,g_refund_res,lv_id) VALUES
+	(1,'张伟','e10adc3949ba59abbe56e057f20f883e','+8613800000001',500.00,'2026-09-12 10:20:00','normal',0,0,0,'L1'),
+	(2,'李娜','e10adc3949ba59abbe56e057f20f883e','+8613800000002',300.00,'2026-09-20 15:30:00','normal',0,0,0,'L1'),
+	(3,'王强','e10adc3949ba59abbe56e057f20f883e','+8613800000003',0.00,'2026-10-02 09:10:00','normal',0,0,0,'L1'),
+	(4,'赵敏','e10adc3949ba59abbe56e057f20f883e','+8613800000004',1200.00,'2026-08-15 19:40:00','normal',0,0,0,'L1'),
+	(5,'陈晨','e10adc3949ba59abbe56e057f20f883e','+8613800000005',80.00,'2026-10-18 14:00:00','suspend',0,0,0,'L1'),
+	(6,'刘洋','e10adc3949ba59abbe56e057f20f883e','+8613800000006',2000.00,'2026-07-30 11:00:00','normal',0,0,0,'L1'),
+	(7,'孙悦','e10adc3949ba59abbe56e057f20f883e','+8613800000007',0.00,'2026-11-25 20:15:00','normal',0,0,0,'L1'),
+	(8,'周涛','e10adc3949ba59abbe56e057f20f883e','+8613800000008',350.00,'2026-10-28 08:50:00','normal',0,0,0,'L1');
+	
+	INSERT INTO reservation (res_id,res_generate_time,res_time,res_duration,res_status,res_total_costumers,res_msg,g_id,court_id) VALUES
+	('R01','2026-11-09 20:00:00','2026-11-10 18:00:00','01:00:00','completed',4,'常规晚间',1,'C01'),
+	('R02','2026-11-13 09:00:00','2026-11-15 10:00:00','02:00:00','completed',3,'周末上午',1,'C03'),
+	('R03','2026-11-11 21:00:00','2026-11-12 19:00:00','01:00:00','completed',2,'',2,'C02'),
+	('R04','2026-11-07 21:00:00','2026-11-08 20:00:00','02:00:00','completed',6,'VIP馆',4,'C05'),
+	('R05','2026-11-17 21:00:00','2026-11-18 20:00:00','02:00:00','completed',6,'VIP馆',4,'C05'),
+	('R06','2026-11-04 19:00:00','2026-11-05 18:00:00','01:00:00','completed',4,'',6,'C01'),
+	('R07','2026-11-19 19:00:00','2026-11-20 18:00:00','01:00:00','completed',4,'',6,'C02'),
+	('R08','2026-11-21 10:00:00','2026-11-22 09:00:00','01:00:00','completed',2,'',8,'C04'),
+	('R09','2026-11-24 21:00:00','2026-11-25 20:00:00','02:00:00','completed',6,'VIP馆',4,'C05'),
+	('R10','2026-11-27 21:00:00','2026-11-28 20:00:00','02:00:00','completed',6,'VIP馆',4,'C05'),
+	('R11','2026-11-26 20:00:00','2026-11-27 19:00:00','02:00:00','completed',4,'',6,'C01'),
+	('R12','2026-12-01 19:30:00','2026-12-03 19:00:00','01:00:00','reserved',4,'',1,'C01'),
+	('R13','2026-12-02 10:00:00','2026-12-04 10:00:00','02:00:00','reserved',3,'',2,'C03'),
+	('R14','2026-12-02 20:00:00','2026-12-05 20:00:00','01:00:00','reserved',4,'',6,'C01'),
+	('R15','2026-12-02 15:30:00','2026-12-06 15:00:00','02:00:00','reserved',6,'',4,'C02'),
+	('R16','2026-11-27 18:30:00','2026-12-08 18:00:00','01:00:00','canceled',4,'临时出差',1,'C02'),
+	('R17','2026-11-28 19:10:00','2026-12-09 19:00:00','01:00:00','canceled',2,'预约错场地',2,'C04'),
+	('R18','2026-12-10 17:10:00','2026-12-10 18:00:00','01:00:00','canceled',4,'临时有事',6,'C01'),
+	('R19','2026-12-02 16:00:00','2026-12-07 16:00:00','01:00:00','await',2,'待支付',7,'C06');
+	
+	INSERT INTO bill (bill_id,bill_ori_cost,bill_feex_ss,bill_disc_ss,bill_needpay,bill_paid,bill_status,bill_refund_t,bill_refund_p,rf_rule_id,bill_payment,bill_paytime,bill_msg,res_id) VALUES
+	('B01',40.00,1.50,0.00,60.00,60.00,'paid',NULL,0.00,NULL,'wechat','2026-11-09 20:05:00','','R01'),
+	('B02',60.00,1.20,0.00,72.00,72.00,'paid',NULL,0.00,NULL,'alipay','2026-11-13 09:06:00','','R02'),
+	('B03',40.00,1.50,0.00,60.00,60.00,'paid',NULL,0.00,NULL,'wechat','2026-11-11 21:03:00','','R03'),
+	('B04',90.00,1.50,0.05,128.25,128.25,'paid',NULL,0.00,NULL,'balance','2026-11-07 21:02:00','','R04'),
+	('B05',90.00,1.50,0.05,128.25,128.25,'paid',NULL,0.00,NULL,'balance','2026-11-17 21:02:00','','R05'),
+	('B06',40.00,1.50,0.05,57.00,57.00,'paid',NULL,0.00,NULL,'wechat','2026-11-04 19:04:00','','R06'),
+	('B07',40.00,1.50,0.05,57.00,57.00,'paid',NULL,0.00,NULL,'wechat','2026-11-19 19:02:00','','R07'),
+	('B08',30.00,1.20,0.00,36.00,36.00,'paid',NULL,0.00,NULL,'alipay','2026-11-21 10:03:00','','R08'),
+	('B09',90.00,1.50,0.05,128.25,128.25,'paid',NULL,0.00,NULL,'balance','2026-11-24 21:02:00','','R09'),
+	('B10',90.00,1.50,0.05,128.25,128.25,'paid',NULL,0.00,NULL,'balance','2026-11-27 21:02:00','','R10'),
+	('B11',80.00,1.50,0.05,114.00,114.00,'paid',NULL,0.00,NULL,'wechat','2026-11-26 20:04:00','','R11'),
+	('B12',40.00,1.50,0.00,60.00,60.00,'paid',NULL,0.00,NULL,'wechat','2026-12-01 19:32:00','','R12'),
+	('B13',60.00,1.00,0.00,60.00,60.00,'paid',NULL,0.00,NULL,'alipay','2026-12-02 10:02:00','','R13'),
+	('B14',40.00,1.50,0.05,57.00,57.00,'paid',NULL,0.00,NULL,'wechat','2026-12-02 20:03:00','','R14'),
+	('B15',80.00,1.20,0.05,91.20,91.20,'paid',NULL,0.00,NULL,'balance','2026-12-02 15:33:00','','R15'),
+	('B16',40.00,1.50,0.00,60.00,60.00,'refunded','2026-12-01 10:00:00',1.00,'RF48','wechat','2026-11-27 18:35:00','提前7天取消，全额退','R16'),
+	('B17',30.00,1.50,0.00,45.00,45.00,'refunded','2026-12-09 07:00:00',0.50,'RF02','alipay','2026-11-28 19:12:00','提前12小时取消，退50%','R17'),
+	('B18',40.00,1.50,0.05,57.00,57.00,'paid','2026-12-10 17:10:00',0.00,'RF00','wechat','2026-12-10 17:12:00','开场前50分钟取消，不退款','R18'),
+	('B19',25.00,1.00,0.00,25.00,0.00,'await',NULL,0.00,NULL,NULL,NULL,'待支付','R19');
+	
+	UPDATE bill SET bill_refund_amt = ROUND(bill_paid * bill_refund_p, 2);
+	
+	UPDATE guest g
+	SET g_total_res = (SELECT COUNT(*) FROM bill b JOIN reservation r ON b.res_id = r.res_id
+	                   WHERE r.g_id = g.g_id AND b.bill_status IN ('paid','refunded')),
+	    g_refund_res = (SELECT COUNT(*) FROM bill b JOIN reservation r ON b.res_id = r.res_id
+	                    WHERE r.g_id = g.g_id AND b.bill_status IN ('paid','refunded')
+	                      AND b.bill_refund_p > 0),
+	    g_total_cost = (SELECT IFNULL(SUM(b.bill_paid * (1 - b.bill_refund_p)),0)
+	                    FROM bill b JOIN reservation r ON b.res_id = r.res_id
+	                    WHERE r.g_id = g.g_id AND b.bill_status IN ('paid','refunded'));
+	
+	CREATE TEMPORARY TABLE tmp_lv AS
+	SELECT g.g_id,
+	       (SELECT l.lv_id FROM guestlevel l
+	         WHERE l.lv_min_cost <= g.g_total_cost
+	           AND l.lv_min_ratio <= IF(g.g_total_res = 0, 1, (g.g_total_res - g.g_refund_res) / g.g_total_res)
+	         ORDER BY l.lv_order DESC LIMIT 1) AS lv_id
+	FROM guest g;
+	UPDATE guest g JOIN tmp_lv t ON t.g_id = g.g_id SET g.lv_id = t.lv_id;
+	DROP TEMPORARY TABLE tmp_lv;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `setup_reset_demo` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`127.0.0.1` PROCEDURE `setup_reset_demo`(  
+	OUT p_code INT,
+	OUT p_msg  VARCHAR(128))
+BEGIN
+	SET FOREIGN_KEY_CHECKS = 0;
+	TRUNCATE TABLE bill;
+	TRUNCATE TABLE recharge;
+	TRUNCATE TABLE reservation;
+	TRUNCATE TABLE apply_costrule;
+	TRUNCATE TABLE apply_disablerule;
+	TRUNCATE TABLE court;
+	TRUNCATE TABLE costrule;
+	TRUNCATE TABLE disablerule;
+	TRUNCATE TABLE refundrule;
+	TRUNCATE TABLE guest;
+	TRUNCATE TABLE guestlevel;
+	SET FOREIGN_KEY_CHECKS = 1;
+	CALL setup_install_config();
+	CALL setup_install_seed();
+	SET p_code = 200;
+	SET p_msg  = CONCAT('reset done, guests=', (SELECT COUNT(*) FROM guest),
+	                    ', reservations=', (SELECT COUNT(*) FROM reservation));
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 USE `db_badminton_mgr`;
 /*!50001 DROP VIEW IF EXISTS `v_court_daily_utilization`*/;
@@ -2268,7 +2482,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_court_daily_utilization` AS select `v_court_day_schedule`.`res_date` AS `res_date`,`v_court_day_schedule`.`court_id` AS `court_id`,(sum(time_to_sec(`v_court_day_schedule`.`res_duration`)) / ((24 * 60) * 60)) AS `util_ratio` from `v_court_day_schedule` where (`v_court_day_schedule`.`res_status` in ('await','reserved','completed')) group by `v_court_day_schedule`.`res_date`,`v_court_day_schedule`.`court_id` */;
@@ -2281,10 +2495,23 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_court_day_schedule` AS select cast(`r`.`res_time` as date) AS `res_date`,`r`.`court_id` AS `court_id`,`c`.`court_name` AS `court_name`,`c`.`court_loc` AS `court_loc`,`r`.`res_time` AS `res_time`,addtime(`r`.`res_time`,`r`.`res_duration`) AS `res_end_time`,`r`.`res_duration` AS `res_duration`,`r`.`res_status` AS `res_status`,(case when (`r`.`res_status` in ('reserved','completed')) then 'occupied' when (`r`.`res_status` = 'await') then 'held' else 'free' end) AS `slot_state`,`r`.`res_id` AS `res_id`,`r`.`g_id` AS `g_id`,`g`.`g_name` AS `g_name` from ((`reservation` `r` join `court` `c` on((`c`.`court_id` = `r`.`court_id`))) join `guest` `g` on((`g`.`g_id` = `r`.`g_id`))) */;
+/*!50001 SET character_set_client      = @saved_cs_client */;
+/*!50001 SET character_set_results     = @saved_cs_results */;
+/*!50001 SET collation_connection      = @saved_col_connection */;
+/*!50001 DROP VIEW IF EXISTS `v_court_rate`*/;
+/*!50001 SET @saved_cs_client          = @@character_set_client */;
+/*!50001 SET @saved_cs_results         = @@character_set_results */;
+/*!50001 SET @saved_col_connection     = @@collation_connection */;
+/*!50001 SET character_set_client      = utf8mb4 */;
+/*!50001 SET character_set_results     = utf8mb4 */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
+/*!50001 CREATE ALGORITHM=UNDEFINED */
+/*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
+/*!50001 VIEW `v_court_rate` AS select `c`.`court_id` AS `court_id`,`c`.`court_name` AS `court_name`,`c`.`court_loc` AS `court_loc`,`c`.`court_basic_p` AS `court_basic_p`,`c`.`court_adv_day` AS `court_adv_day`,group_concat(distinct concat(`cr`.`cost_rule_loop`,' ',`cr`.`cost_starttime`,'-',`cr`.`cost_endtime`,' x',`cr`.`cost_ratio`) order by `cr`.`cost_starttime` ASC separator '; ') AS `rate_windows`,group_concat(distinct concat(`dr`.`dis_rule_loop`,' ',`dr`.`dis_startdate`,'~',`dr`.`dis_enddate`,' ',`dr`.`dis_starttime`,'-',`dr`.`dis_endtime`) order by `dr`.`dis_startdate` ASC separator '; ') AS `closed_windows` from ((((`court` `c` left join `apply_costrule` `ac` on((`ac`.`court_id` = `c`.`court_id`))) left join `costrule` `cr` on((`cr`.`cost_rule_id` = `ac`.`cost_rule_id`))) left join `apply_disablerule` `ad` on((`ad`.`court_id` = `c`.`court_id`))) left join `disablerule` `dr` on((`dr`.`dis_rule_id` = `ad`.`dis_rule_id`))) group by `c`.`court_id`,`c`.`court_name`,`c`.`court_loc`,`c`.`court_basic_p`,`c`.`court_adv_day` */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
@@ -2294,7 +2521,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_daily_revenue` AS select cast(`f`.`occurred_at` as date) AS `pay_date`,sum((case when (`f`.`direction` = 'outcome') then `f`.`amount` else 0 end)) AS `bill_amount`,sum((case when (`f`.`direction` = 'income') then `f`.`amount` else 0 end)) AS `recharge_amount`,sum((case when ((`f`.`direction` = 'outcome') and (`f`.`status` = 'refunded')) then `f`.`refund_amt` else 0 end)) AS `refund_amount`,sum((case when (`f`.`direction` = 'outcome') then (`f`.`amount` - if((`f`.`status` = 'refunded'),`f`.`refund_amt`,0)) else `f`.`amount` end)) AS `net_amount`,count(0) AS `doc_cnt` from `v_finance` `f` where ((`f`.`is_cash` = 1) and (`f`.`occurred_at` is not null)) group by cast(`f`.`occurred_at` as date) */;
@@ -2307,7 +2534,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_finance` AS select 'outcome' AS `direction`,`b`.`bill_id` AS `doc_id`,`b`.`res_id` AS `ref_id`,`r`.`g_id` AS `g_id`,`b`.`bill_paid` AS `amount`,`b`.`bill_refund_amt` AS `refund_amt`,`b`.`bill_refund_p` AS `refund_ratio`,`b`.`bill_status` AS `status`,`b`.`bill_payment` AS `payment`,`b`.`bill_paytime` AS `occurred_at`,`b`.`bill_admin_cancel` AS `admin_cancel`,(case when (`b`.`bill_payment` = 'balance') then 0 else 1 end) AS `is_cash` from (`bill` `b` join `reservation` `r` on((`r`.`res_id` = `b`.`res_id`))) where (`b`.`bill_status` in ('paid','refunded','to_refund')) union all select 'income' AS `income`,`rc`.`recharge_id` AS `recharge_id`,NULL AS `NULL`,`rc`.`g_id` AS `g_id`,`rc`.`recharge_amount` AS `recharge_amount`,(case when (`rc`.`recharge_status` = 'refunded') then `rc`.`recharge_credit` else 0 end) AS `Name_exp_18`,0 AS `0`,`rc`.`recharge_status` AS `recharge_status`,`rc`.`recharge_payment` AS `recharge_payment`,ifnull(`rc`.`recharge_paytime`,`rc`.`recharge_time`) AS `IFNULL(rc.recharge_paytime, rc.recharge_time)`,0 AS `0`,1 AS `1` from `recharge` `rc` where (`rc`.`recharge_status` in ('paid','refunded','to_refund')) */;
@@ -2320,7 +2547,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_guest_consumption` AS select `g`.`g_id` AS `g_id`,`g`.`g_name` AS `g_name`,`g`.`g_tel` AS `g_tel`,`g`.`lv_id` AS `lv_id`,`l`.`lv_name` AS `lv_name`,`l`.`lv_discount` AS `lv_discount`,`g`.`g_total_cost` AS `g_total_cost`,`g`.`g_total_res` AS `g_total_res`,`g`.`g_refund_res` AS `g_refund_res`,(case when (`g`.`g_total_res` = 0) then 1.00 else round(((`g`.`g_total_res` - `g`.`g_refund_res`) / `g`.`g_total_res`),2) end) AS `keep_ratio`,`g`.`g_balance` AS `g_balance`,`g`.`g_status` AS `g_status`,`g`.`g_reg_time` AS `g_reg_time` from (`guest` `g` join `guestlevel` `l` on((`l`.`lv_id` = `g`.`lv_id`))) */;
@@ -2333,7 +2560,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_level_distribution` AS select `l`.`lv_id` AS `lv_id`,`l`.`lv_name` AS `lv_name`,`l`.`lv_order` AS `lv_order`,`l`.`lv_discount` AS `lv_discount`,count(`g`.`g_id`) AS `member_cnt`,ifnull(sum(`g`.`g_total_cost`),0.00) AS `total_cost`,ifnull(round(avg(`g`.`g_total_cost`),2),0.00) AS `avg_cost` from (`guestlevel` `l` left join `guest` `g` on((`g`.`lv_id` = `l`.`lv_id`))) group by `l`.`lv_id`,`l`.`lv_name`,`l`.`lv_order`,`l`.`lv_discount` */;
@@ -2346,7 +2573,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_monthly_revenue` AS select date_format(`d`.`pay_date`,'%Y-%m') AS `month`,sum(`d`.`bill_amount`) AS `bill_amount`,sum(`d`.`recharge_amount`) AS `recharge_amount`,sum(`d`.`refund_amount`) AS `refund_amount`,sum(`d`.`net_amount`) AS `net_amount`,sum(`d`.`doc_cnt`) AS `doc_cnt` from `v_daily_revenue` `d` group by date_format(`d`.`pay_date`,'%Y-%m') */;
@@ -2359,7 +2586,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_payment_channel` AS select `f`.`payment` AS `payment`,sum((case when (`f`.`direction` = 'outcome') then `f`.`amount` else 0 end)) AS `bill_amount`,sum((case when (`f`.`direction` = 'income') then `f`.`amount` else 0 end)) AS `recharge_amount`,sum((case when ((`f`.`direction` = 'outcome') and (`f`.`status` = 'refunded')) then `f`.`refund_amt` else 0 end)) AS `refund_amount`,sum((case when (`f`.`direction` = 'outcome') then (`f`.`amount` - if((`f`.`status` = 'refunded'),`f`.`refund_amt`,0)) else `f`.`amount` end)) AS `net_amount`,count(0) AS `doc_cnt` from `v_finance` `f` where (`f`.`is_cash` = 1) group by `f`.`payment` */;
@@ -2372,7 +2599,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_pending_bill` AS select `b`.`bill_id` AS `bill_id`,`b`.`res_id` AS `res_id`,`r`.`g_id` AS `g_id`,`g`.`g_name` AS `g_name`,`g`.`g_tel` AS `g_tel`,`r`.`court_id` AS `court_id`,`c`.`court_name` AS `court_name`,`r`.`res_time` AS `res_time`,`b`.`bill_needpay` AS `bill_needpay`,`b`.`bill_status` AS `bill_status`,`r`.`res_generate_time` AS `res_generate_time`,timestampdiff(MINUTE,`r`.`res_generate_time`,now()) AS `age_min` from (((`bill` `b` join `reservation` `r` on((`r`.`res_id` = `b`.`res_id`))) join `guest` `g` on((`g`.`g_id` = `r`.`g_id`))) join `court` `c` on((`c`.`court_id` = `r`.`court_id`))) where (`b`.`bill_status` = 'await') */;
@@ -2385,7 +2612,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_query_reservation_info` AS select `r`.`res_id` AS `res_id`,`r`.`res_generate_time` AS `res_generate_time`,`g`.`g_tel` AS `g_tel`,`g`.`g_name` AS `g_name`,`g`.`lv_id` AS `lv_id`,`c`.`court_name` AS `court_name`,`c`.`court_loc` AS `court_loc`,`c`.`court_basic_p` AS `court_basic_p`,`r`.`res_time` AS `res_time`,`r`.`res_duration` AS `res_duration`,addtime(`r`.`res_time`,`r`.`res_duration`) AS `res_end_time`,`r`.`res_status` AS `res_status`,`r`.`res_total_costumers` AS `res_total_costumers`,`r`.`res_msg` AS `res_msg`,`b`.`bill_id` AS `bill_id`,`b`.`bill_ori_cost` AS `bill_ori_cost`,`b`.`bill_feex_ss` AS `bill_feex_ss`,`b`.`bill_disc_ss` AS `bill_disc_ss`,`b`.`bill_needpay` AS `bill_needpay`,`b`.`bill_paid` AS `bill_paid`,`b`.`bill_status` AS `bill_status`,`b`.`bill_refund_amt` AS `bill_refund_amt`,`b`.`bill_refund_t` AS `bill_refund_t`,`b`.`bill_payment` AS `bill_payment`,`b`.`bill_paytime` AS `bill_paytime` from (((`reservation` `r` join `guest` `g` on((`g`.`g_id` = `r`.`g_id`))) join `court` `c` on((`c`.`court_id` = `r`.`court_id`))) left join `bill` `b` on((`b`.`res_id` = `r`.`res_id`))) */;
@@ -2398,7 +2625,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_refund_summary` AS select `b`.`rf_rule_id` AS `rf_rule_id`,`rr`.`rf_rule_hour` AS `rf_rule_hour`,`rr`.`rf_rule_ratio` AS `rf_rule_ratio`,count(0) AS `refund_cnt`,sum(`b`.`bill_refund_amt`) AS `refund_amt`,sum((`b`.`bill_paid` - `b`.`bill_refund_amt`)) AS `retained_amt` from (`bill` `b` left join `refundrule` `rr` on((`rr`.`rf_rule_id` = `b`.`rf_rule_id`))) where (`b`.`bill_status` = 'refunded') group by `b`.`rf_rule_id`,`rr`.`rf_rule_hour`,`rr`.`rf_rule_ratio` */;
@@ -2411,7 +2638,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_registerMinInfo` AS select `guest`.`g_id` AS `g_id`,`guest`.`g_name` AS `g_name`,`guest`.`g_tel` AS `g_tel`,`guest`.`g_pswd_hash` AS `g_pswd_hash`,`guest`.`lv_id` AS `lv_id` from `guest` */
@@ -2425,7 +2652,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_system_daily_income` AS select `v_daily_revenue`.`pay_date` AS `Date`,`v_daily_revenue`.`net_amount` AS `Amount` from `v_daily_revenue` */;
@@ -2438,7 +2665,7 @@ USE `db_badminton_mgr`;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
 /*!50001 SET character_set_client      = utf8mb4 */;
 /*!50001 SET character_set_results     = utf8mb4 */;
-/*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`root`@`127.0.0.1` SQL SECURITY DEFINER */
 /*!50001 VIEW `v_weekly_revenue` AS select (`d`.`pay_date` - interval weekday(`d`.`pay_date`) day) AS `week_start`,sum(`d`.`bill_amount`) AS `bill_amount`,sum(`d`.`recharge_amount`) AS `recharge_amount`,sum(`d`.`refund_amount`) AS `refund_amount`,sum(`d`.`net_amount`) AS `net_amount`,sum(`d`.`doc_cnt`) AS `doc_cnt` from `v_daily_revenue` `d` group by (`d`.`pay_date` - interval weekday(`d`.`pay_date`) day) */;
