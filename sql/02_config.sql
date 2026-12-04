@@ -13,7 +13,10 @@ INSERT INTO systemconfig (sconfig_key, sconfig_value) VALUES
 ('enable_tel_change' , 'true'),
 ('enable_sms_code_expire' , 'true'),
 ('sms_expire_after_sec' , '900'),
-('delay_leveldown' , 'false');
+('delay_leveldown' , 'false'),
+('bill_timeout_min' , '30'),
+('bill_warn_lead_min' , '10'),
+('recharge_timeout_min' , '30');
 
 
 

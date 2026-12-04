@@ -5,6 +5,9 @@ DROP TRIGGER IF EXISTS trg_recharge_bu_status;
 DROP TRIGGER IF EXISTS trg_guest_bu_logout;
 DROP TRIGGER IF EXISTS trg_res_bi_balance;
 DROP TRIGGER IF EXISTS trg_res_bi_conflict;
+DROP TRIGGER IF EXISTS trg_dis_au_refund;
+DROP TRIGGER IF EXISTS trg_apply_dis_ai_refund;
+DROP TRIGGER IF EXISTS trg_apply_dis_au_refund;
 DROP TRIGGER IF EXISTS trg_auto_accu_guest_rec;
 DROP TRIGGER IF EXISTS trg_auto_update_lv;
 DROP TRIGGER IF EXISTS trg_sync_reserve_status;
@@ -85,7 +88,7 @@ BEGIN
 		WHERE r.res_id = NEW.res_id;
 	END IF;
 
-	IF NEW.bill_status = 'refunded' AND OLD.bill_status <> 'refunded' THEN
+	IF NEW.bill_status = 'refunded' AND OLD.bill_status <> 'refunded' AND NEW.bill_admin_cancel = 0 THEN
 		UPDATE guest g
 		JOIN reservation r ON r.g_id = g.g_id
 		SET g.g_refund_res  = g.g_refund_res + 1,
@@ -109,12 +112,13 @@ BEGIN
 	DECLARE v_delay  VARCHAR(16);
 	DECLARE v_oldord INT;
 	DECLARE v_neword INT;
+	DECLARE v_floor  INT;
 
 	IF (NEW.bill_status = 'paid'     AND OLD.bill_status = 'await')
 	OR (NEW.bill_status = 'refunded' AND OLD.bill_status <> 'refunded') THEN
 
-		SELECT g.g_id, g.g_total_cost, g.g_total_res, g.g_refund_res, g.lv_id
-		  INTO v_gid, v_cost, v_total, v_refund, v_old_lv
+		SELECT g.g_id, g.g_total_cost, g.g_total_res, g.g_refund_res, g.lv_id, g.g_lv_floor
+		  INTO v_gid, v_cost, v_total, v_refund, v_old_lv, v_floor
 		  FROM guest g
 		  JOIN reservation r ON r.g_id = g.g_id
 		 WHERE r.res_id = NEW.res_id;
@@ -128,6 +132,13 @@ BEGIN
 		   AND lv_min_ratio <= v_ratio
 		 ORDER BY lv_order DESC
 		 LIMIT 1;
+
+		IF v_floor > 0 THEN
+			IF v_new_lv IS NULL
+			OR (SELECT lv_order FROM guestlevel WHERE lv_id = v_new_lv) < v_floor THEN
+				SET v_new_lv = (SELECT lv_id FROM guestlevel WHERE lv_order = v_floor);
+			END IF;
+		END IF;
 
 		SET v_down = COALESCE((SELECT sconfig_value FROM systemconfig
 		                        WHERE sconfig_key = 'enable_level_down'), 'true');
@@ -157,4 +168,36 @@ BEGIN
 	END IF;
 END$$
 
+CREATE TRIGGER trg_dis_au_refund  -- review requested
+AFTER UPDATE ON disablerule
+FOR EACH ROW
+BEGIN
+	DECLARE v_cnt INT DEFAULT 0;
+	DECLARE v_c   INT DEFAULT 0;
+	DECLARE v_m   VARCHAR(128);
+	CALL proc_refund_after_dis_change(NEW.dis_rule_id, v_cnt, v_c, v_m);
+END$$
+
+CREATE TRIGGER trg_apply_dis_ai_refund  -- review requested
+AFTER INSERT ON apply_disablerule
+FOR EACH ROW
+BEGIN
+	DECLARE v_cnt INT DEFAULT 0;
+	DECLARE v_c   INT DEFAULT 0;
+	DECLARE v_m   VARCHAR(128);
+	CALL proc_refund_after_dis_change(NEW.dis_rule_id, v_cnt, v_c, v_m);
+END$$
+
+CREATE TRIGGER trg_apply_dis_au_refund  -- review requested
+AFTER UPDATE ON apply_disablerule
+FOR EACH ROW
+BEGIN
+	DECLARE v_cnt INT DEFAULT 0;
+	DECLARE v_c   INT DEFAULT 0;
+	DECLARE v_m   VARCHAR(128);
+	CALL proc_refund_after_dis_change(NEW.dis_rule_id, v_cnt, v_c, v_m);
+	IF OLD.dis_rule_id <> NEW.dis_rule_id THEN
+		CALL proc_refund_after_dis_change(OLD.dis_rule_id, v_cnt, v_c, v_m);
+	END IF;
+END$$
 DELIMITER ;

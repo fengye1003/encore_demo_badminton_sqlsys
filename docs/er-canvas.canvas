@@ -3,11 +3,11 @@
     {
       "id": "legend",
       "type": "text",
-      "text": "### 图例\n- 彩色矩形 = 实体\n- 菱形 = M:N 联系（转换后成为独立表）\n- 无框文本 = 属性（外键由连线表达）\n- 账单与预约 1 : 1，一次预约一张账单，由下单过程在同一事务内创建\n- 「快照」= 结算时冻结、不随规则变动的值\n- 会员的消费与订单计数 = 触发器维护的物化统计",
+      "text": "### 图例\n- 彩色矩形 = 实体\n- 菱形 = M:N 联系（转换后成为独立表）\n- 无框文本 = 属性（外键由连线表达）\n- 账单与预约 1 : 1，一次预约一张账单，由下单过程在同一事务内创建\n- 「快照」= 结算时冻结、不随规则变动的值\n- 会员的消费与订单计数 = 触发器维护的物化统计\n- 预约结束需管理员确认离场，确认后预约与账单同置「已完成」\n- 告警按来源拆为账单 / 充值 / 预约三张表，各自持外键",
       "x": -1430,
       "y": 900,
       "width": 340,
-      "height": 285
+      "height": 337
     },
     {
       "id": "level_note",
@@ -40,11 +40,11 @@
     {
       "id": "member_attr",
       "type": "text",
-      "text": "- 会员编号（主码）\n- 会员姓名\n- 密码哈希\n- 电话\n- 余额\n- 注册时间\n- 会员状态（正常/冻结）\n- 累计消费金额\n- 结清订单数\n- 退订订单数\n- 登录令牌\n- 短信登录临时密钥\n- 短信登录请求时间",
+      "text": "- 会员编号（主码）\n- 买断层下限\n- 会员姓名\n- 密码哈希\n- 电话\n- 余额\n- 注册时间\n- 会员状态（正常/冻结）\n- 累计消费金额\n- 结清订单数\n- 退订订单数\n- 登录令牌\n- 短信登录临时密钥\n- 短信登录请求时间",
       "x": -1042,
-      "y": -385,
+      "y": -415,
       "width": 305,
-      "height": 365
+      "height": 393
     },
     {
       "id": "resv",
@@ -220,7 +220,7 @@
     {
       "id": "bill_attr",
       "type": "text",
-      "text": "- 账单编号（主码）\n- 原价（本次预约基础价）\n- 计费倍率快照\n- 折扣率快照\n- 应付金额（结算列）\n- 实付金额\n- 账单状态（待支付/已支付/已退款/待退款）\n- 管理员取消标记\n- 退款金额\n- 退款时间\n- 支付方式\n- 支付时间\n- 备注",
+      "text": "- 账单编号（主码）\n- 原价（本次预约基础价）\n- 计费倍率快照\n- 折扣率快照\n- 应付金额（结算列）\n- 实付金额\n- 账单状态（待支付/已支付/已完成/已退款/待退款/已作废）\n- 管理员取消标记\n- 退款金额\n- 退款时间\n- 支付方式\n- 支付时间\n- 备注",
       "x": -737,
       "y": 281,
       "width": 310,
@@ -267,7 +267,7 @@
     {
       "id": "e1a20c53c6c4fecb",
       "type": "text",
-      "text": "# 其他功能点规划\n\n## 财务完整性\n- [ ] 余额与流水对账：g_balance = Σ充值到账 − Σ(实付 − 退款)，不一致告警\n- [ ] 支付回调幂等：同一订单重复回调只入账一次（唯一键/状态机）\n- [ ] 账期定义：跨零点订单归哪一天，日结/月结的边界\n\n## 安全与合规\n- [ ] token 哈希存储（当前明文，生产应存 SHA2）\n- [ ] 手机号脱敏展示（138****0001）\n- [ ] 操作审计日志 admin_log（谁冻结/退款/改等级）\n- [ ] 错误码字典（各过程返回码统一，避免 400/403 混用）\n\n## 数据与运营\n- [ ] 数据保留策略（账单按财务凭证留存 N 年，日志归档）\n- [ ] 营业日历/节假日（别把日期写死在规则表里）\n- [ ] 演示重置脚本（一键 CALL + seed，答辩用）\n- [ ] 通知：预约成功 / 临近提醒 / 退款到账\n- [ ] 默认会员等级数据丢失保护功能\n## 数据与口径（新发现）\n- [ ] bill_status / recharge_status 缺 canceled：未支付作废无归宿\n- [ ] 停用规则重叠需区间并集；当前利用率按全天 86400 计，不扣停用\n- [ ] 计费规则周末重叠（K1/K2 与 K3），计价取单条未受影响，营业时长统计会重复\n- [ ] 余额与流水对账（g_balance 与 v_finance 差额）\n- [x] g_balance 的 CHECK 已移除：负余额由下单触发器兜底\n- [ ] 退款回冲可能把余额扣成负数，报表需单独统计欠款\n- [x] 一单只允许落在一个计价时段内（禁止跨档，防套利）\n- [ ] 支付成功后的统计与等级刷新，建议用触发器兜\n- [x] delay_leveldown：当天只升不降，批量刷新时放行\n- [x] bill_status 已加 canceled（未支付作废有归宿）",
+      "text": "# 其他功能点规划\n\n## 财务完整性\n- [ ] 余额与流水对账：g_balance = Σ充值到账 − Σ(实付 − 退款)，不一致告警\n- [ ] 支付回调幂等：同一订单重复回调只入账一次（唯一键/状态机）\n- [ ] 账期定义：跨零点订单归哪一天，日结/月结的边界\n\n## 安全与合规\n- [ ] token 哈希存储（当前明文，生产应存 SHA2）\n- [ ] 手机号脱敏展示（138****0001）\n- [ ] 操作审计日志 admin_log（谁冻结/退款/改等级）\n- [ ] 错误码字典（各过程返回码统一，避免 400/403 混用）\n\n## 数据与运营\n- [ ] 数据保留策略（账单按财务凭证留存 N 年，日志归档）\n- [ ] 营业日历/节假日（别把日期写死在规则表里）\n- [ ] 演示重置脚本（一键 CALL + seed，答辩用）\n- [ ] 通知：预约成功 / 临近提醒 / 退款到账\n- [ ] 默认会员等级数据丢失保护功能\n## 数据与口径（新发现）\n- [ ] bill_status / recharge_status 缺 canceled：未支付作废无归宿\n- [ ] 停用规则重叠需区间并集；当前利用率按全天 86400 计，不扣停用\n- [ ] 计费规则周末重叠（K1/K2 与 K3），计价取单条未受影响，营业时长统计会重复\n- [ ] 余额与流水对账（g_balance 与 v_finance 差额）\n- [x] g_balance 的 CHECK 已移除：负余额由下单触发器兜底\n- [ ] 退款回冲可能把余额扣成负数，报表需单独统计欠款\n- [x] 一单只允许落在一个计价时段内（禁止跨档，防套利）\n- [ ] 支付成功后的统计与等级刷新，建议用触发器兜\n- [x] delay_leveldown：当天只升不降，批量刷新时放行\n- [x] bill_status 已加 canceled（未支付作废有归宿）\n- [x] 买断语义改为「降级不得跌破买断层」，由 guest.g_lv_floor 承载",
       "x": -2765,
       "y": 124,
       "width": 525,
@@ -276,11 +276,47 @@
     {
       "id": "faa1d7c9edfaa1ee",
       "type": "text",
-      "text": "# 系统函数与触发器功能规划\n\n- [x] 1.会员注册\n- [x] 2.会员登录，保持登录态\n- [x] 3.储蓄充值（proc_recharge / proc_pay_recharge）\n- [x] 4.查看场地预约情况（v_court_day_schedule）\n- [x] 5.获取预约预估价格（proc_quote_price）\n- [x] 6.1 创建预约并锁定时段（冲突/停用/跨档拦截 + 同事务开账单）\n- [x] 6.2 模拟支付过程（proc_pay_bill / proc_pay_recharge）\n- [ ] 7.未支付取消订单自动置空（需 MySQL EVENT）\n- [x] 8.退款时自动应用退款政策（阶梯退费 proc_cancel_reservation）\n- [ ] 9.会员累计数据在订单完成时更新\n- [ ] 10.会员等级自动结算（按会员成长路径顺序）\n- [x] 11.会员个人信息修改（修改密码/姓名）\n- [x] 11.2.修改电话\n- [x] 12.场馆开放信息与费率查询（v_court_rate）\n- [x] 13.管理员：临时取消保留留存率（bill_admin_cancel + 触发器跳过计数）\n- [ ] 14.管理员：功能开关\n- [x] 14.1 停用注册（enable_reg，已接入 proc_register）\n- [x] 14.2 停用预约（enable_reserve，已接入 proc_create_reservation）\n- [x] 14.3 停用会员折扣（enable_discount，已接入 proc_quote_price）\n- [x] 14.4 停用场地倍率（enable_ratio，已接入 proc_quote_price）\n- [x] 15.管理员：查看用户统计数据（v_guest_consumption）\n- [x] 16.管理员：查看特定日期期间统计数据（v_query_reservation_info）\n- [x] 17.管理员：按日统计（v_daily_revenue）\n- [x] 18.管理员：按周统计（v_weekly_revenue）\n- [x] 19.管理员：按月统计（v_monthly_revenue）\n- [x] 20.管理员：冻结/解封账户\n- [x] 21.管理员：财务统计一览（v_finance + v_daily_revenue）\n- [x] 22.管理员：支付方式渠道统计数据（v_payment_channel）\n- [x] 23.管理员：退款订单统计（v_refund_summary）\n- [x] 24.管理员：当前占用/未占用场地查询（v_court_day_schedule）\n- [x] 25.停用规则导致取消 + 自动无信用退款（游标 + 3 触发器）\n- [x] 26.自行重置密码（服务端串联 发码 → 验码 → 改密）\n- [x] 27.短信登录有效期可配置\n- [x] 28.短信登录\n- [ ] 29.管理员：支持配置是否允许会员等级降级\n- [ ] 30.会员等级自动降级\n- [ ] 31.等级买断（付费直升，买断后不参与自动降级）\n- [ ] 32.管理员：间隔轮询警告已超时订单\n- [x] 33.后端预留：查询用户登录态是否合法\n- [x] 34.管理员：支持配置是否允许换绑手机号\n- [x] 35.短信验证码存储\n- [x] 36.短信验证码验证\n- [x] 37.视图：财务统一口径（v_finance，消费/退款/充值归一 + is_cash）\n- [x] 38.视图：待支付超时监控（v_pending_bill）\n- [x] 39.视图：场地日利用率（v_court_daily_utilization）\n- [x] 40.视图：等级分布（v_level_distribution）\n- [x] 41.视图：注册入口可写视图（v_registerMinInfo）\n- [x] 42.视图：按周/按月统计（v_weekly_revenue / v_monthly_revenue）\n- [x] 43.充值订单状态机（await→paid→to_refund→refunded，触发器守卫）\n- [x] 44.充值退款余额回冲（trg_recharge_au_paid）\n- [x] 45.负余额禁止创建预约（trg_res_bi_balance）\n- [x] 46.改密码/换绑/封禁自动失效登录令牌（trg_guest_bu_logout）\n- [ ] 47.充值单超时作废（需 canceled 状态）\n- [x] 48.定价函数（基础价 × 倍率 × 折扣，受 enable_ratio/enable_discount 控制）\n- [x] 49.拒绝跨计价时段订单（防高峰套利）\n- [x] 50.下单同事务生成待支付账单（1:1）\n- [x] 51.时段冲突触发器（trg_res_bi_conflict，双保险）\n- [x] 52.停用规则判定函数（once/daily/weekly/monthly/yearly）\n- [x] 53.负余额禁止下单（trg_res_bi_balance + 过程前置检查）\n- [x] 54.会员统计与等级自动刷新（trg_auto_accu_guest_rec / trg_auto_update_lv）\n- [x] 54b.支付账单过程（await→paid，过程内不再改统计）\n- [x] 55.等级分层：auto / buyout 类型隔离（防自动升级跳入买断层）\n- [x] 56.等级降级延迟：delay_leveldown 开启时当天宽限、批量刷新时放行\n- [x] 57.批量等级结算（游标 proc_recalc_all_levels，买断层跳过）\n- [x] 58.支付成功同步预约状态（trg_sync_reserve_status）\n- [x] 59.支付前置校验预约状态（已取消的预约不可支付）\n- [x] 60.单笔取消 + 阶梯退费（proc_cancel_reservation）\n- [x] 61.停用规则变更后批量取消（游标 + 三个触发器）\n- [x] 62.取消链路：已支付按档退 / 未支付作废 / 管理员取消不计信用\n- [ ] 63.等级买断购买流程（需先给 guestlevel 加 lv_price 列）\n- [x] 64.一键重置演示数据（setup_reset_demo，后端可调用）\n- [x] 65.自动化测试脚本（账号/下单支付/取消退款/游标视图 4 组）",
-      "x": -2220,
+      "text": "# 系统函数与触发器功能规划\n\n- [x] 1.会员注册\n- [x] 2.会员登录，保持登录态\n- [x] 3.储蓄充值（proc_recharge / proc_pay_recharge）\n- [x] 4.查看场地预约情况（v_court_day_schedule）\n- [x] 5.获取预约预估价格（proc_quote_price）\n- [x] 6.1 创建预约并锁定时段（冲突/停用/跨档拦截 + 同事务开账单）\n- [x] 6.2 模拟支付过程（proc_pay_bill / proc_pay_recharge）\n- [x] 7.未支付取消订单自动置空（proc_timeout_bills + ev_bill_timeout）\n- [x] 8.退款时自动应用退款政策（阶梯退费 proc_cancel_reservation）\n- [x] 9.会员累计数据在账单支付时更新（trg_auto_accu_guest_rec，退款按实退金额冲减）\n- [x] 10.会员等级自动结算（trg_auto_update_lv 即时结算 / proc_recalc_all_levels 批量复核）\n- [x] 11.会员个人信息修改（修改密码/姓名）\n- [x] 11.2.修改电话\n- [x] 12.场馆开放信息与费率查询（v_court_rate）\n- [x] 13.管理员：临时取消保留留存率（bill_admin_cancel + 触发器跳过计数）\n- [x] 14.管理员：功能开关（systemconfig 十个键，全部过程读取）\n- [x] 14.1 停用注册（enable_reg，已接入 proc_register）\n- [x] 14.2 停用预约（enable_reserve，已接入 proc_create_reservation）\n- [x] 14.3 停用会员折扣（enable_discount，已接入 proc_quote_price）\n- [x] 14.4 停用场地倍率（enable_ratio，已接入 proc_quote_price）\n- [x] 15.管理员：查看用户统计数据（v_guest_consumption）\n- [x] 16.管理员：查看特定日期期间统计数据（v_query_reservation_info）\n- [x] 17.管理员：按日统计（v_daily_revenue）\n- [x] 18.管理员：按周统计（v_weekly_revenue）\n- [x] 19.管理员：按月统计（v_monthly_revenue）\n- [x] 20.管理员：冻结/解封账户\n- [x] 21.管理员：财务统计一览（v_finance + v_daily_revenue）\n- [x] 22.管理员：支付方式渠道统计数据（v_payment_channel）\n- [x] 23.管理员：退款订单统计（v_refund_summary）\n- [x] 24.管理员：当前占用/未占用场地查询（v_court_day_schedule）\n- [x] 25.停用规则导致取消 + 自动无信用退款（游标 + 3 触发器）\n- [x] 26.自行重置密码（服务端串联 发码 → 验码 → 改密）\n- [x] 27.短信登录有效期可配置\n- [x] 28.短信登录\n- [x] 29.配置是否允许降级（enable_level_down）\n- [x] 30.会员等级自动降级（enable_level_down + delay_leveldown 双开关）\n- [x] 31.等级买断（proc_buy_level 直达买断层，降级不得跌破该层）\n- [x] 32.管理员：间隔轮询警告已超时订单（proc_timeout_warn + ev_timeout_warn + admin_alert）\n- [x] 33.后端预留：查询用户登录态是否合法\n- [x] 34.管理员：支持配置是否允许换绑手机号\n- [x] 35.短信验证码存储\n- [x] 36.短信验证码验证\n- [x] 37.视图：财务统一口径（v_finance，消费/退款/充值归一 + is_cash）\n- [x] 38.视图：待支付超时监控（v_pending_bill）\n- [x] 39.视图：场地日利用率（v_court_daily_utilization）\n- [x] 40.视图：等级分布（v_level_distribution）\n- [x] 41.视图：注册入口可写视图（v_registerMinInfo）\n- [x] 42.视图：按周/按月统计（v_weekly_revenue / v_monthly_revenue）\n- [x] 43.充值订单状态机（await→paid→to_refund→refunded，触发器守卫）\n- [x] 44.充值退款余额回冲（trg_recharge_au_paid）\n- [x] 45.负余额禁止创建预约（trg_res_bi_balance）\n- [x] 46.改密码/换绑/封禁自动失效登录令牌（trg_guest_bu_logout）\n- [x] 47.充值单超时作废（proc_timeout_recharges + ev_recharge_timeout）\n- [x] 48.定价函数（基础价 × 倍率 × 折扣，受 enable_ratio/enable_discount 控制）\n- [x] 49.拒绝跨计价时段订单（防高峰套利）\n- [x] 50.下单同事务生成待支付账单（1:1）\n- [x] 51.时段冲突触发器（trg_res_bi_conflict，双保险）\n- [x] 52.停用规则判定函数（once/daily/weekly/monthly/yearly）\n- [x] 53.负余额禁止下单（trg_res_bi_balance + 过程前置检查）\n- [x] 54.会员统计与等级自动刷新（trg_auto_accu_guest_rec / trg_auto_update_lv）\n- [x] 54b.支付账单过程（await→paid，过程内不再改统计）\n- [x] 55.等级分层：auto / buyout 类型隔离（防自动升级跳入买断层）\n- [x] 56.等级降级延迟：delay_leveldown 开启时当天宽限、批量刷新时放行\n- [x] 57.批量等级结算（游标 proc_recalc_all_levels，买断层跳过）\n- [x] 58.支付成功同步预约状态（trg_sync_reserve_status）\n- [x] 59.支付前置校验预约状态（已取消的预约不可支付）\n- [x] 60.单笔取消 + 阶梯退费（proc_cancel_reservation）\n- [x] 61.停用规则变更后批量取消（游标 + 三个触发器）\n- [x] 62.取消链路：已支付按档退 / 未支付作废 / 管理员取消不计信用\n- [x] 63.等级买断层落地（guest.g_lv_floor 下限 + 结算钳制）\n- [x] 64.一键重置演示数据（setup_reset_demo，后端可调用）\n- [x] 65.自动化测试脚本（账号/下单支付/取消退款/游标视图 4 组）\n- [x] 66.超时告警表与告警视图（admin_alert / v_admin_alert）\n- [x] 67.四个定时事件（账单超时/充值超时/告警轮询/每日等级结算）\n- [x] 68.预约结束待确认告警（proc_timeout_warn 写 reservation_end）\n- [x] 69.管理员确认离场结单（proc_confirm_complete，预约与账单同置 completed）",
+      "x": -2240,
       "y": 0,
-      "width": 680,
-      "height": 1940
+      "width": 700,
+      "height": 2160
+    },
+    {
+      "id": "alert_ent",
+      "type": "text",
+      "text": "# 账单告警",
+      "x": 200,
+      "y": 760,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "id": "alert_attr",
+      "type": "text",
+      "text": "- 告警编号（主码）\n- 关联单据编号（外码）\n- 告警内容\n- 生成时间\n- 是否已处理",
+      "x": 400,
+      "y": 880,
+      "width": 300,
+      "height": 170
+    },
+    {
+      "id": "alert_rc_ent",
+      "type": "text",
+      "text": "# 充值告警",
+      "x": 430,
+      "y": 760,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "id": "alert_resv_ent",
+      "type": "text",
+      "text": "# 预约告警",
+      "x": 660,
+      "y": 760,
+      "width": 140,
+      "height": 60
     }
   ],
   "edges": [
@@ -469,6 +505,54 @@
       "toNode": "price_rule_attr",
       "toSide": "bottom",
       "toEnd": "none"
+    },
+    {
+      "id": "e_bill_alert",
+      "fromNode": "bill",
+      "fromSide": "bottom",
+      "toNode": "alert_ent",
+      "toSide": "top",
+      "label": "监控"
+    },
+    {
+      "id": "e_alert_attr",
+      "fromNode": "alert_ent",
+      "fromSide": "bottom",
+      "toNode": "alert_attr",
+      "toSide": "top",
+      "label": ""
+    },
+    {
+      "id": "e_rc_alert",
+      "fromNode": "dddd32ef768dd707",
+      "fromSide": "bottom",
+      "toNode": "alert_rc_ent",
+      "toSide": "left",
+      "label": "监控"
+    },
+    {
+      "id": "e_resv_alert",
+      "fromNode": "resv",
+      "fromSide": "bottom",
+      "toNode": "alert_resv_ent",
+      "toSide": "left",
+      "label": "结束待确认"
+    },
+    {
+      "id": "e_alert_attr2",
+      "fromNode": "alert_rc_ent",
+      "fromSide": "bottom",
+      "toNode": "alert_attr",
+      "toSide": "left",
+      "label": ""
+    },
+    {
+      "id": "e_alert_attr3",
+      "fromNode": "alert_resv_ent",
+      "fromSide": "bottom",
+      "toNode": "alert_attr",
+      "toSide": "left",
+      "label": ""
     }
   ]
 }

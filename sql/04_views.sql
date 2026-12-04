@@ -36,7 +36,7 @@ SELECT 'outcome'     AS direction,
        CASE WHEN b.bill_payment = 'balance' THEN 0 ELSE 1 END AS is_cash
 FROM bill b
 JOIN reservation r ON r.res_id = b.res_id
-WHERE b.bill_status IN ('paid','refunded','to_refund')
+WHERE b.bill_status IN ('paid','completed','refunded','to_refund')
 UNION ALL
 SELECT 'income',
        rc.recharge_id,
@@ -267,3 +267,26 @@ FROM v_daily_revenue d
 GROUP BY DATE_FORMAT(d.pay_date, '%Y-%m');
 
 -- select * from v_monthly_revenue order by month desc;
+
+DROP VIEW IF EXISTS v_court_rate;
+
+CREATE VIEW v_court_rate  -- review requested
+AS
+SELECT c.court_id,
+       c.court_name,
+       c.court_loc,
+       c.court_basic_p,
+       c.court_adv_day,
+       GROUP_CONCAT(DISTINCT CONCAT(cr.cost_rule_loop, ' ', cr.cost_starttime, '-', cr.cost_endtime, ' x', cr.cost_ratio)
+                    ORDER BY cr.cost_starttime SEPARATOR '; ') AS rate_windows,
+       GROUP_CONCAT(DISTINCT CONCAT(dr.dis_rule_loop, ' ', dr.dis_startdate, '~', dr.dis_enddate,
+                                    ' ', dr.dis_starttime, '-', dr.dis_endtime)
+                    ORDER BY dr.dis_startdate SEPARATOR '; ') AS closed_windows
+FROM court c
+LEFT JOIN apply_costrule ac    ON ac.court_id = c.court_id
+LEFT JOIN costrule cr          ON cr.cost_rule_id = ac.cost_rule_id
+LEFT JOIN apply_disablerule ad ON ad.court_id = c.court_id
+LEFT JOIN disablerule dr       ON dr.dis_rule_id = ad.dis_rule_id
+GROUP BY c.court_id, c.court_name, c.court_loc, c.court_basic_p, c.court_adv_day;
+
+-- select * from v_court_rate;
