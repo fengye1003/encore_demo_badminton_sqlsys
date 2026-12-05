@@ -16,7 +16,7 @@ set "PASS="
 set "MYSQL_BIN="
 set "DOCKER_IMAGE=mysql:8.4"
 set "SQL_DIR=%~dp0sql"
-set "ORDER=01_tables.sql 02_config.sql 03_seed_data.sql 07_functions.sql 04_views.sql 05_procedures.sql 06_cursor_procedures.sql 08_triggers.sql 09_setup.sql 10_events.sql"
+set "ORDER=01_tables.sql 02_config.sql 03_seed_data.sql 07_functions.sql 04_views.sql 05_procedures.sql 06_cursor_procedures.sql 08_triggers.sql 10_events.sql"
 
 if "%~1"=="" goto parsed
 
@@ -157,7 +157,7 @@ if "%MODE%"=="docker" (
 )
 
 echo.
-echo Done. Reset demo data with: CALL setup_reset_demo(@c, @m);
+echo Done. Reload demo data with: mysql ^< dump-demo-data.sql
 exit /b 0
 
 :run_one

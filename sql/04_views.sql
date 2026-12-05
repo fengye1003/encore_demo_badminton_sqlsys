@@ -269,6 +269,7 @@ GROUP BY DATE_FORMAT(d.pay_date, '%Y-%m');
 -- select * from v_monthly_revenue order by month desc;
 
 DROP VIEW IF EXISTS v_court_rate;
+DROP VIEW IF EXISTS v_admin_alert;
 
 CREATE VIEW v_court_rate  -- review requested
 AS
@@ -290,3 +291,16 @@ LEFT JOIN disablerule dr       ON dr.dis_rule_id = ad.dis_rule_id
 GROUP BY c.court_id, c.court_name, c.court_loc, c.court_basic_p, c.court_adv_day;
 
 -- select * from v_court_rate;
+
+CREATE VIEW v_admin_alert
+AS
+	SELECT 'bill_timeout' AS alert_type, alert_id, bill_id AS ref_id, alert_msg, created_at, handled
+	  FROM bill_alert WHERE handled = 0
+	UNION ALL
+	SELECT 'recharge_timeout', alert_id, recharge_id, alert_msg, created_at, handled
+	  FROM recharge_alert WHERE handled = 0
+	UNION ALL
+	SELECT 'reservation_end', alert_id, res_id, alert_msg, created_at, handled
+	  FROM resv_alert WHERE handled = 0;
+
+-- select * from v_admin_alert;

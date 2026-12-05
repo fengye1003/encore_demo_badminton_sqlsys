@@ -26,7 +26,7 @@ USER_SET=0
 DIR="$(cd "$(dirname "$0")" && pwd)"
 SQL_DIR="$DIR/sql"
 
-ORDER="01_tables.sql 02_config.sql 03_seed_data.sql 07_functions.sql 04_views.sql 05_procedures.sql 06_cursor_procedures.sql 08_triggers.sql 09_setup.sql 10_events.sql"
+ORDER="01_tables.sql 02_config.sql 03_seed_data.sql 07_functions.sql 04_views.sql 05_procedures.sql 06_cursor_procedures.sql 08_triggers.sql 10_events.sql"
 
 usage() {
 	cat <<'EOF'
@@ -189,4 +189,4 @@ echo "校验："
 run_sql_text "SELECT CONCAT('表=', (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='db_badminton_mgr' AND table_type='BASE TABLE'), ' 视图=', (SELECT COUNT(*) FROM information_schema.views WHERE table_schema='db_badminton_mgr'), ' 过程=', (SELECT COUNT(*) FROM information_schema.routines WHERE routine_schema='db_badminton_mgr' AND routine_type='PROCEDURE'), ' 函数=', (SELECT COUNT(*) FROM information_schema.routines WHERE routine_schema='db_badminton_mgr' AND routine_type='FUNCTION'), ' 触发器=', (SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema='db_badminton_mgr'), ' 事件=', (SELECT COUNT(*) FROM information_schema.events WHERE event_schema='db_badminton_mgr'));"
 
 echo
-echo "完成。演示数据重置：CALL setup_reset_demo(@c, @m);"
+echo "完成。重置示例数据：mysql < dump-demo-data.sql"

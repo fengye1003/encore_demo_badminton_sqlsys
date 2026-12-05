@@ -19,12 +19,15 @@ sql/
   02_config.sql             系统配置
   03_seed_data.sql          示例数据
   04_views.sql              16 个视图
-  05_procedures.sql         主过程集
+  05_procedures.sql         主过程集（23 个）
   06_cursor_procedures.sql  游标过程
   07_functions.sql          4 个函数
   08_triggers.sql           11 个触发器
-  09_setup.sql              一键重置过程
-  10_events.sql             4 个定时事件 + 超时/买断/结单过程
+  10_events.sql             4 个定时事件
+reset-database.sql          上述脚本按依赖顺序拼接，单文件全量重建
+dump-demo-data.sql          示例数据的纯数据快照，可重复执行
+QuickStart.sh               一键建库（Linux / macOS）
+QuickStart.bat              一键建库（Windows）
 db/
   db_badminton_mgr-2026-12-05.sql
 docs/
@@ -70,7 +73,6 @@ mysql < sql/04_views.sql
 mysql < sql/05_procedures.sql
 mysql < sql/06_cursor_procedures.sql
 mysql < sql/08_triggers.sql       # 建表后必须补跑
-mysql < sql/09_setup.sql
 mysql < sql/10_events.sql
 ```
 
@@ -84,7 +86,7 @@ CALL setup_reset_demo(@c, @m);
 
 ## 对象规模
 
-15 张表 · 16 个视图 · 26 个存储过程 · 4 个函数 · 11 个触发器 · 4 个定时事件
+15 张表 · 16 个视图 · 23 个存储过程 · 4 个函数 · 11 个触发器 · 4 个定时事件
 
 ## 测试
 
