@@ -24,8 +24,8 @@ sql/
   07_functions.sql          4 个函数
   08_triggers.sql           11 个触发器
   10_events.sql             4 个定时事件
-reset-database.sql          上述脚本按依赖顺序拼接，单文件全量重建
-dump-demo-data.sql          示例数据的纯数据快照，可重复执行
+reset-database.sql          清空全部业务数据，不重建结构
+dump-demo-data.sql          示例数据快照，用于恢复到演示状态
 QuickStart.sh               一键建库（Linux / macOS）
 QuickStart.bat              一键建库（Windows）
 db/
@@ -83,6 +83,22 @@ mysql < sql/10_events.sql
 ```sql
 CALL setup_reset_demo(@c, @m);
 ```
+
+## 重置数据
+
+清空全部业务数据，表、视图、过程、函数、触发器、事件与系统配置均保持不动：
+
+`ash
+mysql -h 127.0.0.1 -P 3306 -u root -p < reset-database.sql
+`
+
+恢复示例数据：
+
+`ash
+mysql -h 127.0.0.1 -P 3306 -u root -p < dump-demo-data.sql
+`
+
+结构若被破坏，重新运行 QuickStart.sh 或 QuickStart.bat 重建。
 
 ## 对象规模
 
