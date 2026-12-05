@@ -36,7 +36,8 @@ BEGIN
 	IF NEW.recharge_status <> OLD.recharge_status THEN
 		IF NOT (   (OLD.recharge_status = 'await'     AND NEW.recharge_status = 'paid')
 		        OR (OLD.recharge_status = 'paid'      AND NEW.recharge_status = 'to_refund')
-		        OR (OLD.recharge_status = 'to_refund' AND NEW.recharge_status = 'refunded') ) THEN
+		        OR (OLD.recharge_status = 'to_refund' AND NEW.recharge_status = 'refunded')
+		        OR (OLD.recharge_status = 'await'     AND NEW.recharge_status = 'canceled') ) THEN
 			SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'illegal recharge status transition';
 		END IF;
 	END IF;

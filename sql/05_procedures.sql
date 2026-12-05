@@ -545,8 +545,7 @@ BEGIN
 		SET p_code = 200, p_msg = 'already paid';
 	ELSEIF v_status <> 'await' THEN
 		SET p_code = 409, p_msg = CONCAT('illegal state: ', v_status);
-	ELSEIF v_resstatus NOT IN ('await','reserved') THEN
-		SET p_code = 409, p_msg = CONCAT('reservation is ', v_resstatus);
+
 	ELSE
 		START TRANSACTION;
 			UPDATE recharge
