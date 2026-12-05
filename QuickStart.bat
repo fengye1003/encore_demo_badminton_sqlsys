@@ -5,7 +5,7 @@ rem ============================================================
 rem  QuickStart.bat  badminton court booking system bootstrap
 rem
 rem  With args:
-rem    QuickStart.bat --host 127.0.0.1 --port 3306 --user root --password root
+rem    QuickStart.bat --host 127.0.0.1 --port 3306 --user <管理员账号> --password <密码>
 rem  Without args: interactive prompts
 rem ============================================================
 

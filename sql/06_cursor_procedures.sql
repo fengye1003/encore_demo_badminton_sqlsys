@@ -95,6 +95,8 @@ BEGIN
 	DECLARE v_ratio   DECIMAL(10,2) DEFAULT 0.00;
 	DECLARE v_amt     DECIMAL(10,2) DEFAULT 0.00;
 	DECLARE v_rule    VARCHAR(64);
+	DECLARE v_full    VARCHAR(16);
+	DECLARE v_note    VARCHAR(128) DEFAULT NULL;
 
 	SET p_code = 0, p_msg = '';
 
@@ -125,6 +127,15 @@ BEGIN
 			 LIMIT 1;
 
 			SET v_ratio = IFNULL(v_ratio, 0.00);
+
+			-- 管理员退款默认全额：开关打开且由管理员发起时，忽略阶梯档位
+			SET v_full = COALESCE((SELECT sconfig_value FROM systemconfig
+			                        WHERE sconfig_key = 'admin_refund_full'), 'true');
+			IF COALESCE(p_admin, 0) = 1 AND v_full = 'true' THEN
+				SET v_ratio = 1.00;
+				SET v_rule  = NULL;
+				SET v_note  = 'admin full refund';
+			END IF;
 			SET v_amt   = ROUND(v_paid * v_ratio, 2);
 
 			UPDATE bill
@@ -133,6 +144,7 @@ BEGIN
 			       bill_refund_amt   = v_amt,
 			       bill_refund_t     = NOW(),
 			       rf_rule_id        = v_rule,
+			       bill_msg          = COALESCE(v_note, bill_msg),
 			       bill_admin_cancel = IF(COALESCE(p_admin, 0) = 1, 1, bill_admin_cancel)
 			 WHERE bill_id = v_bill;
 

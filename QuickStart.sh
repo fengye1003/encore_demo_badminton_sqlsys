@@ -2,7 +2,7 @@
 # QuickStart.sh —— 羽毛球场地预约管理系统 · 一键建库
 #
 # 传参：
-#   ./QuickStart.sh --host 127.0.0.1 --port 3306 --user root --password root
+#   ./QuickStart.sh --host 127.0.0.1 --port 3306 --user <管理员账号> --password <密码>
 # 零参：
 #   ./QuickStart.sh        按提示逐项输入
 #

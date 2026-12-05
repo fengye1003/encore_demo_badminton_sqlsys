@@ -16,7 +16,8 @@ INSERT INTO systemconfig (sconfig_key, sconfig_value) VALUES
 ('delay_leveldown' , 'false'),
 ('bill_timeout_min' , '30'),
 ('bill_warn_lead_min' , '10'),
-('recharge_timeout_min' , '30');
+('recharge_timeout_min' , '30'),
+('admin_refund_full' , 'true');   -- 管理员退款默认无视规则全额退款
 
 
 

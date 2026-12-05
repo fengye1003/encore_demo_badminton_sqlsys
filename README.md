@@ -1,4 +1,4 @@
-﻿# encore_demo_badminton_sqlsys
+# encore_demo_badminton_sqlsys
 
 数据库课程大作业 · **羽毛球场地预约管理系统** —— 纯 SQL 层的设计与实现。
 
@@ -45,13 +45,13 @@ tests/
 Linux / macOS：
 
 ```bash
-./QuickStart.sh --host 127.0.0.1 --port 3306 --user root --password root
+./QuickStart.sh --host 127.0.0.1 --port 3306 --user <管理员账号> --password <密码>
 ```
 
 Windows：
 
 ```bat
-QuickStart.bat --host 127.0.0.1 --port 3306 --user root --password root
+QuickStart.bat --host 127.0.0.1 --port 3306 --user <管理员账号> --password <密码>
 ```
 
 不带参数运行则逐项提示输入地址、端口、账号、密码。
