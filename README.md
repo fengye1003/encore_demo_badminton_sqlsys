@@ -37,6 +37,28 @@ tests/
   test_04_cursor_views.sql  游标与视图
 ```
 
+## 快速开始
+
+Linux / macOS：
+
+```bash
+./QuickStart.sh --host 127.0.0.1 --port 3306 --user root --password root
+```
+
+Windows：
+
+```bat
+QuickStart.bat --host 127.0.0.1 --port 3306 --user root --password root
+```
+
+不带参数运行则逐项提示输入地址、端口、账号、密码。
+
+脚本按依赖顺序执行十个 SQL 文件，建库语句已内嵌在 `01_tables.sql` 中，无需预先创建数据库。执行完毕后自检并打印对象数量。
+
+本机没有 MySQL 客户端时，脚本自动回退到 Docker 镜像 `mysql:8.4` 里的客户端；Windows 上连接 `127.0.0.1` 会自动改写为 `host.docker.internal`，Linux 上使用 `--network host`。
+
+失败即停，并回显错误行。
+
 ## 从零重建
 
 ```bash

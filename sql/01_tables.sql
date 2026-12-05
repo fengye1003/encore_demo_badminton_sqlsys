@@ -4,6 +4,9 @@ CREATE DATABASE IF NOT EXISTS db_badminton_mgr
 
 USE db_badminton_mgr;
 
+    DROP TABLE IF EXISTS bill_alert;
+    DROP TABLE IF EXISTS recharge_alert;
+    DROP TABLE IF EXISTS resv_alert;
     DROP TABLE IF EXISTS recharge;
     DROP TABLE IF EXISTS bill;
     DROP TABLE IF EXISTS reservation;
