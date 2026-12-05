@@ -394,12 +394,12 @@ CREATE TABLE `guest` (
   CONSTRAINT `guest_chk_1` CHECK ((`g_total_cost` >= 0)),
   CONSTRAINT `guest_chk_2` CHECK ((`g_total_res` >= 0)),
   CONSTRAINT `guest_chk_3` CHECK ((`g_refund_res` >= 0))
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `guest` WRITE;
 /*!40000 ALTER TABLE `guest` DISABLE KEYS */;
-INSERT INTO `guest` VALUES (1,'张伟','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000001',522.80,'2026-09-12 02:20:00','normal',192.00,4,1,'L1',0),(2,'李娜','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000002',300.00,'2026-09-20 07:30:00','normal',142.50,3,1,'L1',0),(3,'王强','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000003',0.00,'2026-10-02 01:10:00','normal',0.00,0,0,'L1',0),(4,'赵敏','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000004',1200.00,'2026-08-15 11:40:00','normal',604.20,5,0,'L3',0),(5,'陈晨','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000005',80.00,'2026-10-18 06:00:00','suspend',0.00,0,0,'L1',0),(6,'刘洋','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000006',2000.00,'2026-07-30 03:00:00','normal',342.00,5,0,'L2',0),(7,'孙悦','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000007',0.00,'2026-11-25 12:15:00','normal',0.00,0,0,'L1',0),(8,'周涛','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000008',350.00,'2026-10-28 00:50:00','normal',36.00,1,0,'L1',0);
+INSERT INTO `guest` VALUES (1,'张伟','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000001',541.80,'2026-09-12 02:20:00','normal',226.75,6,2,'L1',0),(2,'李娜','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000002',300.00,'2026-09-20 07:30:00','normal',142.50,3,1,'L1',0),(3,'王强','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000003',0.00,'2026-10-02 01:10:00','normal',0.00,0,0,'L1',0),(4,'赵敏','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000004',1200.00,'2026-08-15 11:40:00','normal',604.20,5,0,'L3',0),(5,'陈晨','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000005',80.00,'2026-10-18 06:00:00','suspend',0.00,0,0,'L1',0),(6,'刘洋','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000006',2000.00,'2026-07-30 03:00:00','normal',342.00,5,0,'L2',0),(7,'孙悦','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000007',0.00,'2026-11-25 12:15:00','normal',0.00,0,0,'L1',0),(8,'周涛','e10adc3949ba59abbe56e057f20f883e',NULL,NULL,'2026-12-04 03:36:41','+8613800000008',350.00,'2026-10-28 00:50:00','normal',36.00,1,0,'L1',0);
 /*!40000 ALTER TABLE `guest` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -646,7 +646,7 @@ CREATE TABLE `resv_alert` (
   UNIQUE KEY `uk_resv_alert` (`res_id`),
   KEY `idx_va_time` (`created_at`),
   CONSTRAINT `fk_va_resv` FOREIGN KEY (`res_id`) REFERENCES `reservation` (`res_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=156 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `resv_alert` WRITE;
@@ -1164,60 +1164,6 @@ BEGIN
 		END;
 
 	RETURN IF(v_cnt > 0, 1, 0);
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `demo_cursor_walk` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`127.0.0.1` PROCEDURE `demo_cursor_walk`()
-BEGIN
-	DECLARE v_done INT DEFAULT 0;
-	DECLARE v_seq  INT DEFAULT 0;
-	DECLARE v_gid  INT;
-	DECLARE v_name VARCHAR(256);
-	DECLARE v_cost DECIMAL(10,2);
-	DECLARE v_lv   VARCHAR(64);
-
-	DECLARE cur_guest CURSOR FOR
-		SELECT g_id, g_name, g_total_cost, lv_id
-		FROM guest
-		ORDER BY g_id;
-
-	DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
-
-	DROP TEMPORARY TABLE IF EXISTS tmp_walk;
-	CREATE TEMPORARY TABLE tmp_walk (
-		seq INT, g_id INT, g_name VARCHAR(256), g_total_cost DECIMAL(10,2), lv_id VARCHAR(64)
-	);
-
-	OPEN cur_guest;
-
-	read_loop: LOOP
-		FETCH cur_guest INTO v_gid, v_name, v_cost, v_lv;
-
-		IF v_done = 1 THEN
-			LEAVE read_loop;
-		END IF;
-
-		SET v_seq = v_seq + 1;
-		INSERT INTO tmp_walk VALUES (v_seq, v_gid, v_name, v_cost, v_lv);
-	END LOOP;
-
-	CLOSE cur_guest;
-
-	SELECT * FROM tmp_walk ORDER BY seq;
-	DROP TEMPORARY TABLE IF EXISTS tmp_walk;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;

@@ -5,7 +5,7 @@ CALL proc_recalc_all_levels(@cnt,@c,@m);
 SELECT '01 批量等级结算' AS case_name, IF(@c=200,'PASS','FAIL') AS result, @cnt AS guests, @m AS msg;
 
 SELECT '02 视图数量' AS case_name,
-       IF((SELECT COUNT(*) FROM information_schema.views WHERE table_schema='db_badminton_mgr')=15,'PASS','FAIL') AS result,
+       IF((SELECT COUNT(*) FROM information_schema.views WHERE table_schema='db_badminton_mgr')=16,'PASS','FAIL') AS result,
        (SELECT COUNT(*) FROM information_schema.views WHERE table_schema='db_badminton_mgr') AS view_cnt;
 
 SELECT '03 v_finance 有数据' AS case_name, IF((SELECT COUNT(*) FROM v_finance)>0,'PASS','FAIL') AS result,

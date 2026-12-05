@@ -1,4 +1,4 @@
-# encore_demo_badminton_sqlsys
+﻿# encore_demo_badminton_sqlsys
 
 数据库课程大作业 · **羽毛球场地预约管理系统** —— 纯 SQL 层的设计与实现。
 
@@ -62,7 +62,7 @@ CALL setup_reset_demo(@c, @m);
 
 ## 对象规模
 
-15 张表 · 16 个视图 · 27 个存储过程 · 4 个函数 · 11 个触发器 · 4 个定时事件
+15 张表 · 16 个视图 · 26 个存储过程 · 4 个函数 · 11 个触发器 · 4 个定时事件
 
 ## 测试
 

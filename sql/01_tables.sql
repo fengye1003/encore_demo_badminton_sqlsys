@@ -1,3 +1,7 @@
+CREATE DATABASE IF NOT EXISTS db_badminton_mgr
+    DEFAULT CHARACTER SET utf8mb4
+    COLLATE utf8mb4_0900_ai_ci;
+
 USE db_badminton_mgr;
 
     DROP TABLE IF EXISTS recharge;
