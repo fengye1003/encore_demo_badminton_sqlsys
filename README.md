@@ -19,7 +19,7 @@ sql/
   02_config.sql             系统配置
   03_seed_data.sql          示例数据
   04_views.sql              16 个视图
-  05_procedures.sql         主过程集（23 个）
+  05_procedures.sql         主过程集（24 个，含 proc_confirm_refund）
   06_cursor_procedures.sql  游标过程
   07_functions.sql          4 个函数
   08_triggers.sql           11 个触发器

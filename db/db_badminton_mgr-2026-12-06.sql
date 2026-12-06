@@ -310,7 +310,7 @@ CREATE TABLE `bill_alert` (
   UNIQUE KEY `uk_bill_alert` (`bill_id`),
   KEY `idx_ba_time` (`created_at`),
   CONSTRAINT `fk_ba_bill` FOREIGN KEY (`bill_id`) REFERENCES `bill` (`bill_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -471,7 +471,7 @@ CREATE TABLE `guest` (
   CONSTRAINT `guest_chk_1` CHECK ((`g_total_cost` >= 0)),
   CONSTRAINT `guest_chk_2` CHECK ((`g_total_res` >= 0)),
   CONSTRAINT `guest_chk_3` CHECK ((`g_refund_res` >= 0))
-) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -642,7 +642,7 @@ CREATE TABLE `recharge_alert` (
   UNIQUE KEY `uk_recharge_alert` (`recharge_id`),
   KEY `idx_ra_time` (`created_at`),
   CONSTRAINT `fk_ra_recharge` FOREIGN KEY (`recharge_id`) REFERENCES `recharge` (`recharge_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -778,7 +778,7 @@ CREATE TABLE `resv_alert` (
   UNIQUE KEY `uk_resv_alert` (`res_id`),
   KEY `idx_va_time` (`created_at`),
   CONSTRAINT `fk_va_resv` FOREIGN KEY (`res_id`) REFERENCES `reservation` (`res_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1460,7 +1460,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `proc_cancel_reservation`(  -- review requested
+CREATE DEFINER=`root`@`localhost` PROCEDURE `proc_cancel_reservation`(  
 	IN  p_res_id VARCHAR(64),
 	IN  p_admin  TINYINT,
 	OUT p_code   INT,
@@ -1478,6 +1478,7 @@ BEGIN
 	DECLARE v_rule    VARCHAR(64);
 	DECLARE v_full    VARCHAR(16);
 	DECLARE v_note    VARCHAR(128) DEFAULT NULL;
+	DECLARE v_kind    VARCHAR(16) DEFAULT 'to_refund';
 
 	SET p_code = 0, p_msg = '';
 
@@ -1520,7 +1521,7 @@ BEGIN
 			SET v_amt   = ROUND(v_paid * v_ratio, 2);
 
 			UPDATE bill
-			   SET bill_status       = 'refunded',
+			   SET bill_status       = 'to_refund',
 			       bill_refund_p     = v_ratio,
 			       bill_refund_amt   = v_amt,
 			       bill_refund_t     = NOW(),
@@ -1529,9 +1530,9 @@ BEGIN
 			       bill_admin_cancel = IF(COALESCE(p_admin, 0) = 1, 1, bill_admin_cancel)
 			 WHERE bill_id = v_bill;
 
-			UPDATE guest SET g_balance = g_balance + v_amt WHERE g_id = v_gid;
 
 		ELSE
+			SET v_kind = 'voided';
 			UPDATE bill
 			   SET bill_status       = 'canceled',
 			       bill_admin_cancel = IF(COALESCE(p_admin, 0) = 1, 1, bill_admin_cancel)
@@ -1543,7 +1544,7 @@ BEGIN
 		 WHERE res_id = p_res_id;
 
 		SET p_code = 200;
-		SET p_msg  = CONCAT('canceled, ratio=', v_ratio, ', refund=', v_amt);
+		SET p_msg  = CONCAT('canceled, ', v_kind, ' ratio=', v_ratio, ', refund=', v_amt);
 	END IF;
 END ;;
 DELIMITER ;
@@ -1591,6 +1592,60 @@ BEGIN
 		UPDATE resv_alert SET handled = 1 WHERE res_id = p_res_id;
 
 		SET p_code = 200, p_msg = 'completed';
+	END IF;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `proc_confirm_refund` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `proc_confirm_refund`(
+	IN  p_bill_id VARCHAR(64),
+	OUT p_code    INT,
+	OUT p_msg     VARCHAR(128))
+BEGIN
+	DECLARE v_status VARCHAR(16);
+	DECLARE v_row    INT DEFAULT 0;
+	DECLARE EXIT HANDLER FOR SQLEXCEPTION
+	BEGIN
+		ROLLBACK;
+		SET p_code = 500, p_msg = 'internal error';
+	END;
+
+	SET p_code = 0, p_msg = '';
+
+	SELECT bill_status INTO v_status FROM bill WHERE bill_id = p_bill_id;
+
+	IF v_status IS NULL THEN
+		SET p_code = 404, p_msg = 'bill not found';
+	ELSEIF v_status = 'refunded' THEN
+		SET p_code = 200, p_msg = 'already refunded';
+	ELSEIF v_status <> 'to_refund' THEN
+		SET p_code = 409, p_msg = CONCAT('illegal state: ', v_status);
+	ELSE
+		START TRANSACTION;
+			UPDATE bill
+			   SET bill_status   = 'refunded',
+			       bill_refund_t = NOW()
+			 WHERE bill_id = p_bill_id AND bill_status = 'to_refund';
+			SET v_row = ROW_COUNT();
+			IF v_row = 0 THEN
+				ROLLBACK;
+				SET p_code = 409, p_msg = 'concurrent update';
+			ELSE
+				COMMIT;
+				SET p_code = 200, p_msg = 'refunded';
+			END IF;
 	END IF;
 END ;;
 DELIMITER ;
@@ -2219,7 +2274,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `proc_refund_after_dis_change`(  -- review requested
+CREATE DEFINER=`root`@`localhost` PROCEDURE `proc_refund_after_dis_change`(  
 	IN  p_rule_id VARCHAR(64),
 	OUT p_cnt     INT,
 	OUT p_code    INT,
@@ -3187,4 +3242,4 @@ USE `db_badminton_mgr`;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-06  0:43:19
+-- Dump completed on 2026-12-06  9:21:15

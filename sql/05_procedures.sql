@@ -23,6 +23,7 @@ DROP PROCEDURE IF EXISTS proc_timeout_recharges;
 DROP PROCEDURE IF EXISTS proc_timeout_warn;
 DROP PROCEDURE IF EXISTS proc_buy_level;
 DROP PROCEDURE IF EXISTS proc_confirm_complete;
+DROP PROCEDURE IF EXISTS proc_confirm_refund;
 
 CREATE PROCEDURE proc_register(
     IN  p_name   VARCHAR(256),
@@ -976,6 +977,46 @@ BEGIN
 		ELSE
 			SET p_code = 200, p_msg = CONCAT('bought ', p_lv_id);
 		END IF;
+	END IF;
+END$$
+
+CREATE PROCEDURE proc_confirm_refund(
+	IN  p_bill_id VARCHAR(64),
+	OUT p_code    INT,
+	OUT p_msg     VARCHAR(128))
+BEGIN
+	DECLARE v_status VARCHAR(16);
+	DECLARE v_row    INT DEFAULT 0;
+	DECLARE EXIT HANDLER FOR SQLEXCEPTION
+	BEGIN
+		ROLLBACK;
+		SET p_code = 500, p_msg = 'internal error';
+	END;
+
+	SET p_code = 0, p_msg = '';
+
+	SELECT bill_status INTO v_status FROM bill WHERE bill_id = p_bill_id;
+
+	IF v_status IS NULL THEN
+		SET p_code = 404, p_msg = 'bill not found';
+	ELSEIF v_status = 'refunded' THEN
+		SET p_code = 200, p_msg = 'already refunded';
+	ELSEIF v_status <> 'to_refund' THEN
+		SET p_code = 409, p_msg = CONCAT('illegal state: ', v_status);
+	ELSE
+		START TRANSACTION;
+			UPDATE bill
+			   SET bill_status   = 'refunded',
+			       bill_refund_t = NOW()
+			 WHERE bill_id = p_bill_id AND bill_status = 'to_refund';
+			SET v_row = ROW_COUNT();
+			IF v_row = 0 THEN
+				ROLLBACK;
+				SET p_code = 409, p_msg = 'concurrent update';
+			ELSE
+				COMMIT;
+				SET p_code = 200, p_msg = 'refunded';
+			END IF;
 	END IF;
 END$$
 

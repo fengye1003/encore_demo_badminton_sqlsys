@@ -79,7 +79,7 @@ BEGIN
 	SET p_msg = CONCAT('recalc ', p_cnt, ' guests');
 END$$
 
-CREATE PROCEDURE proc_cancel_reservation(  -- review requested
+CREATE PROCEDURE proc_cancel_reservation(  
 	IN  p_res_id VARCHAR(64),
 	IN  p_admin  TINYINT,
 	OUT p_code   INT,
@@ -97,6 +97,7 @@ BEGIN
 	DECLARE v_rule    VARCHAR(64);
 	DECLARE v_full    VARCHAR(16);
 	DECLARE v_note    VARCHAR(128) DEFAULT NULL;
+	DECLARE v_kind    VARCHAR(16) DEFAULT 'to_refund';
 
 	SET p_code = 0, p_msg = '';
 
@@ -139,7 +140,7 @@ BEGIN
 			SET v_amt   = ROUND(v_paid * v_ratio, 2);
 
 			UPDATE bill
-			   SET bill_status       = 'refunded',
+			   SET bill_status       = 'to_refund',
 			       bill_refund_p     = v_ratio,
 			       bill_refund_amt   = v_amt,
 			       bill_refund_t     = NOW(),
@@ -148,9 +149,9 @@ BEGIN
 			       bill_admin_cancel = IF(COALESCE(p_admin, 0) = 1, 1, bill_admin_cancel)
 			 WHERE bill_id = v_bill;
 
-			UPDATE guest SET g_balance = g_balance + v_amt WHERE g_id = v_gid;
 
 		ELSE
+			SET v_kind = 'voided';
 			UPDATE bill
 			   SET bill_status       = 'canceled',
 			       bill_admin_cancel = IF(COALESCE(p_admin, 0) = 1, 1, bill_admin_cancel)
@@ -162,11 +163,11 @@ BEGIN
 		 WHERE res_id = p_res_id;
 
 		SET p_code = 200;
-		SET p_msg  = CONCAT('canceled, ratio=', v_ratio, ', refund=', v_amt);
+		SET p_msg  = CONCAT('canceled, ', v_kind, ' ratio=', v_ratio, ', refund=', v_amt);
 	END IF;
 END$$
 
-CREATE PROCEDURE proc_refund_after_dis_change(  -- review requested
+CREATE PROCEDURE proc_refund_after_dis_change(  
 	IN  p_rule_id VARCHAR(64),
 	OUT p_cnt     INT,
 	OUT p_code    INT,

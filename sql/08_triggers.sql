@@ -169,7 +169,7 @@ BEGIN
 	END IF;
 END$$
 
-CREATE TRIGGER trg_dis_au_refund  -- review requested
+CREATE TRIGGER trg_dis_au_refund
 AFTER UPDATE ON disablerule
 FOR EACH ROW
 BEGIN
@@ -179,7 +179,7 @@ BEGIN
 	CALL proc_refund_after_dis_change(NEW.dis_rule_id, v_cnt, v_c, v_m);
 END$$
 
-CREATE TRIGGER trg_apply_dis_ai_refund  -- review requested
+CREATE TRIGGER trg_apply_dis_ai_refund
 AFTER INSERT ON apply_disablerule
 FOR EACH ROW
 BEGIN
@@ -189,7 +189,7 @@ BEGIN
 	CALL proc_refund_after_dis_change(NEW.dis_rule_id, v_cnt, v_c, v_m);
 END$$
 
-CREATE TRIGGER trg_apply_dis_au_refund  -- review requested
+CREATE TRIGGER trg_apply_dis_au_refund
 AFTER UPDATE ON apply_disablerule
 FOR EACH ROW
 BEGIN

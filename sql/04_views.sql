@@ -271,7 +271,7 @@ GROUP BY DATE_FORMAT(d.pay_date, '%Y-%m');
 DROP VIEW IF EXISTS v_court_rate;
 DROP VIEW IF EXISTS v_admin_alert;
 
-CREATE VIEW v_court_rate  -- review requested
+CREATE VIEW v_court_rate
 AS
 SELECT c.court_id,
        c.court_name,
