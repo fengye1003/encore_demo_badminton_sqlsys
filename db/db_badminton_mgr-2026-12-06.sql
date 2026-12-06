@@ -188,10 +188,10 @@ DELIMITER ;;
 		WHERE r.res_id = NEW.res_id;
 	END IF;
 
-	IF NEW.bill_status = 'refunded' AND OLD.bill_status <> 'refunded' AND NEW.bill_admin_cancel = 0 THEN
+	IF NEW.bill_status = 'refunded' AND OLD.bill_status <> 'refunded' THEN
 		UPDATE guest g
 		JOIN reservation r ON r.g_id = g.g_id
-		SET g.g_refund_res  = g.g_refund_res + 1,
+		SET g.g_refund_res  = g.g_refund_res + IF(NEW.bill_admin_cancel = 0, 1, 0),
 		    g.g_total_cost  = g.g_total_cost - NEW.bill_refund_amt
 		WHERE r.res_id = NEW.res_id;
 	END IF;
@@ -310,7 +310,7 @@ CREATE TABLE `bill_alert` (
   UNIQUE KEY `uk_bill_alert` (`bill_id`),
   KEY `idx_ba_time` (`created_at`),
   CONSTRAINT `fk_ba_bill` FOREIGN KEY (`bill_id`) REFERENCES `bill` (`bill_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -471,7 +471,7 @@ CREATE TABLE `guest` (
   CONSTRAINT `guest_chk_1` CHECK ((`g_total_cost` >= 0)),
   CONSTRAINT `guest_chk_2` CHECK ((`g_total_res` >= 0)),
   CONSTRAINT `guest_chk_3` CHECK ((`g_refund_res` >= 0))
-) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -642,7 +642,7 @@ CREATE TABLE `recharge_alert` (
   UNIQUE KEY `uk_recharge_alert` (`recharge_id`),
   KEY `idx_ra_time` (`created_at`),
   CONSTRAINT `fk_ra_recharge` FOREIGN KEY (`recharge_id`) REFERENCES `recharge` (`recharge_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -778,7 +778,7 @@ CREATE TABLE `resv_alert` (
   UNIQUE KEY `uk_resv_alert` (`res_id`),
   KEY `idx_va_time` (`created_at`),
   CONSTRAINT `fk_va_resv` FOREIGN KEY (`res_id`) REFERENCES `reservation` (`res_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -3242,4 +3242,4 @@ USE `db_badminton_mgr`;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-06  9:21:15
+-- Dump completed on 2026-12-06 10:12:08

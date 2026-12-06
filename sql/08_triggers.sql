@@ -89,10 +89,10 @@ BEGIN
 		WHERE r.res_id = NEW.res_id;
 	END IF;
 
-	IF NEW.bill_status = 'refunded' AND OLD.bill_status <> 'refunded' AND NEW.bill_admin_cancel = 0 THEN
+	IF NEW.bill_status = 'refunded' AND OLD.bill_status <> 'refunded' THEN
 		UPDATE guest g
 		JOIN reservation r ON r.g_id = g.g_id
-		SET g.g_refund_res  = g.g_refund_res + 1,
+		SET g.g_refund_res  = g.g_refund_res + IF(NEW.bill_admin_cancel = 0, 1, 0),
 		    g.g_total_cost  = g.g_total_cost - NEW.bill_refund_amt
 		WHERE r.res_id = NEW.res_id;
 	END IF;
